@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Order | US indicators</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101619;color:#edf2ef;font:15px system-ui;font-variant-numeric:tabular-nums}
+header,main,footer{max-width:1240px;margin:auto;padding:24px 4%}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #334044;font-size:20px;font-weight:650;letter-spacing:-.6px}
+i{color:#86ebc3;font-style:normal;margin-right:10px}small,footer,code{font:12px monospace;letter-spacing:.5px;color:#9fb2b7}
+h1{font:normal clamp(32px,4vw,52px) Georgia;margin:10px 0 26px}
+.grid{display:grid;grid-template-columns:290px 1fr;gap:20px}
+article,aside{background:#161f23;border:1px solid #304045;border-radius:10px;min-width:0}
+article{padding:24px}aside{padding:12px}
+input,button{font:inherit;color:inherit;background:transparent;border:0;border-radius:6px;padding:9px;cursor:pointer}
+input{background:#0e1619;width:100%;cursor:text;margin-bottom:12px}
+button:hover{background:#243237}button[aria-pressed=true]{background:#20403b;color:#98f1ce}
+aside button{display:block;text-align:left;width:100%;padding:15px 12px;margin-bottom:5px}
+aside .row{margin-top:8px;font:13px monospace}
+h2{font-size:18px;font-weight:500;margin:0 0 10px}
+strong{font-size:36px;font-weight:500}p{color:#aec0c5;line-height:1.55;margin:10px 0}
+svg{width:100%;display:block;overflow:visible;cursor:crosshair;margin:14px 0}
+a,output{color:#8be5c3}output{font:13px monospace}
+footer{line-height:1.6}#read{min-height:24px}#note{border-top:1px solid #304045;padding-top:16px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}aside button{padding:8px}aside .row{display:inline-flex;float:right;margin:2px}aside code{display:none}article{padding:15px}}
+</style>
+<header><div><i>◢◢</i>Second Order</div><small>US ECONOMY &nbsp; / &nbsp; SAVED DATA</small></header>
+<main><h1>Labor &amp; housing</h1>
+<div class="grid"><aside><input aria-label="Search indicators" id="search" placeholder="Search name or series ID"><div id="list"></div></aside>
+<article><h2 id="title"></h2><div class="row"><strong id="value"></strong><small id="date"></small></div>
+<div class="row"><p id="change"></p><div id="ranges"></div></div>
+<svg id="plot" tabindex="0" role="img" aria-label="Monthly values. Use arrow keys to explore."></svg>
+<output id="read" aria-live="polite"></output>
+<p id="note"></p><div class="row"><a id="source" target="_blank" rel="noopener"></a><button id="download">↓ Export CSV</button></div></article></div>
+</main><footer>Monthly · Seasonally adjusted · Gaps indicate missing observations
+<span>Source data via FRED, Federal Reserve Bank of St. Louis</span></footer>
+<script src="data.js"></script><script src="app.js"></script></html>
