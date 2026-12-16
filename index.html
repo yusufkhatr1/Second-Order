@@ -22,15 +22,93 @@ svg{touch-action:pan-y pinch-zoom;width:100%;display:block;overflow:visible;curs
 a,output{color:#8be5c3}output{font:13px monospace}
 footer{line-height:1.6}#read{min-height:24px}#note{border-top:1px solid #304045;padding-top:16px}
 @media(max-width:850px){.grid{grid-template-columns:1fr}aside button{padding:8px}aside .row{display:inline-flex;float:right;margin:2px}aside code{display:none}article{padding:15px}}
+
+#scenario{margin-top:24px;border-top:3px solid #86ebc3}
+#scenario p{line-height:1.55;color:#c2d2d3;max-width:80ch}
+#scenario h2{margin-top:16px}
+#controls,.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px}
+#controls input{margin:7px 0 0;font-size:16px;min-width:0}
+.totals{grid-template-columns:1fr 1fr}
+.totals div{background:#102c29;padding:16px;border-radius:8px;overflow-wrap:anywhere}
+.totals b{display:block;color:#9af3cd;font-size:clamp(20px,3vw,30px);margin-top:6px}
+.totals div+div{background:#31291f}
+.totals div+div b{color:#ffca85}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:24px 0}
+.comparison figure{margin:0;min-width:0}
+.comparison figcaption{font-weight:600}
+.legend,#yearDetail{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px}
+.annualBar,.legend span:first-child::before{background:#86ebc3}
+.onceBar,.legend span+span::before{background:repeating-linear-gradient(135deg,#ffca85 0 4px,#b57639 4px 6px)}
+#yearBars{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;position:relative;margin:28px 0 0}
+#yearBars::before{content:"0 · baseline";position:absolute;bottom:100%;border-bottom:1px solid #abc2c6;width:100%;color:#abc2c6;font-size:12px;padding-bottom:3px}
+#yearBars.positive{margin:8px 0 28px}
+#yearBars.positive::before{bottom:0;transform:translateY(100%);border-bottom:0;border-top:1px solid #abc2c6;padding:3px 0 0}
+#yearBars button{padding:0;border-radius:0;font-size:13px;color:#c2d2d3;line-height:24px}
+#yearBars button[aria-pressed=true]{background:#ffffff10;color:white;font-weight:650}
+#yearBars.zero::after{content:"Both paths show zero in all five years after rounding.";grid-area:1/1/2/-1;padding:24px 8px;text-align:center;color:#c2d2d3}
+#yearBars.zero .bars{height:20px}
+#yearBars button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.bars{display:flex;gap:3px;justify-content:center;height:148px}
+.bars span{width:31%;max-width:24px}
+.positive .bars{align-items:end}
+.positive button{display:flex;flex-direction:column-reverse;align-items:stretch}
+#yearDetail{overflow-wrap:anywhere;color:#c2d2d3;gap:5px 12px}
+#yearDetail span:nth-child(2){color:#86ebc3}
+#yearDetail span:last-child{color:#ffca85}
+.scrollTable{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right}
+caption{text-align:left;color:#abc2c6;margin-bottom:10px}
+th,td{border-bottom:1px solid #354349;padding:10px 5px}
+th:first-child,td:first-child{text-align:left}
+summary{cursor:pointer;color:#9af3cd;padding:10px 0}
+#scenarioError:not(:empty),#loadWarning{color:#ffce8b}
+@media(max-width:950px){.comparison{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){#controls,.totals{grid-template-columns:1fr}table{font-size:12px}th,td{padding:9px 3px}}
 </style>
 <header><div><i>◢◢</i>Second Order</div><small>US ECONOMY &nbsp; / &nbsp; SAVED DATA</small></header>
 <main><h1>Labor &amp; housing</h1>
-<div class="grid"><aside><input aria-label="Search indicators" id="search" placeholder="Search name or series ID"><div id="list"></div></aside>
+<p id="loadWarning">Chart unavailable until scripts load. Open the complete dashboard in a browser with JavaScript enabled.</p><div class="grid"><aside><input aria-label="Search indicators" id="search" placeholder="Search name or series ID"><div id="list"></div></aside>
 <article><h2 id="title"></h2><div class="row"><strong id="value"></strong><small id="date"></small></div>
 <div class="row"><p id="change"></p><div id="ranges"></div></div>
 <svg id="plot" tabindex="0" role="img" aria-label="Monthly values. Use arrow keys to explore."></svg>
 <output id="read" aria-live="polite"></output>
 <p id="note"></p><div class="row"><a id="source" target="_blank" rel="noopener"></a><button id="download">↓ Export CSV</button></div></article></div>
+<article id="scenario" aria-labelledby="question">
+<div class="row"><small>SCENARIO / ILLUSTRATIVE INPUTS</small><button id="restore">Reset example</button></div>
+<h2 id="question">How would a change in net immigration affect the US labor force?</h2>
+<p>Compare the same change every year with a change in year one only. Enter a negative number for fewer net migrants relative to baseline.</p>
+<div id="controls">
+<label>Change in people<input type="number" id="delta" value="-100" step="1"></label>
+<label>Eligible share (%)<input type="number" id="eligible" value="80" min="0" max="100" step="any"></label>
+<label>Participation among eligible (%)<input type="number" id="participation" value="62.5" min="0" max="100" step="any"></label>
+</div>
+<p id="scenarioError" role="alert">Scenario unavailable until scripts load. Open the complete dashboard in a browser.</p>
+<div id="results" hidden>
+<div aria-live="polite" aria-atomic="true">
+<h3 id="headline"></h3>
+<div class="totals"><div>Every year<b id="annualTotal"></b></div><div>Year one only<b id="onceTotal"></b></div></div>
+</div>
+<div class="comparison">
+<figure aria-labelledby="timingTitle">
+<figcaption id="timingTitle">Labor force difference in people</figcaption>
+<div class="legend"><span>Every year</span><span>Year one only</span></div>
+<div id="yearBars" role="group" aria-label="Inspect yearly differences from baseline"></div>
+<div id="yearDetail"></div>
+</figure>
+<div class="scrollTable" tabindex="0" role="region" aria-label="Five-year scenario results">
+<table><caption>Change from baseline in people · nearest whole person</caption>
+<thead><tr><th>Year</th><th>Population<br>Every year</th><th>Labor force<br>Every year</th><th>Labor force<br>Year one only</th></tr></thead>
+<tbody id="increments"></tbody></table></div>
+</div>
+<p id="calculation"></p>
+</div>
+<details><summary>How the comparison works</summary>
+<p>Baseline means no change to the original migration path, so every difference starts at zero. Each year's change adds to the previous population difference. Multiply that total by the eligible share and then by participation. Only displayed results are rounded.</p>
+<p>The labor force includes people working or looking for work. These differences do not measure jobs created or lost. The example percentages are assumptions, independent of the historical indicators above.</p>
+<p>Each group stays in the population with fixed rates. Aging, later departures, mortality and changes in wages or hiring can alter real outcomes. Age 16 or older alone does not establish civilian noninstitutional status. This scenario is not a forecast.</p>
+</details>
+</article>
 </main><footer>Monthly · Seasonally adjusted · Gaps indicate missing observations
 <span>Source data via FRED, Federal Reserve Bank of St. Louis</span></footer>
-<script src="data.js"></script><script src="app.js"></script></html>
+<script src="data.js"></script><script src="app.js"></script><script src="labor.js"></script><script src="scenario.js"></script></html>

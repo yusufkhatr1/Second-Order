@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Order | US indicators</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101619;color:#edf2ef;font:15px system-ui;font-variant-numeric:tabular-nums}
+header,main,footer{max-width:1240px;margin:auto;padding:24px 4%}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #334044;font-size:20px;font-weight:650;letter-spacing:-.6px}
+i{color:#86ebc3;font-style:normal;margin-right:10px}small,footer,code{font:12px monospace;letter-spacing:.5px;color:#9fb2b7}
+h1{font:normal clamp(32px,4vw,52px) Georgia;margin:10px 0 26px}
+.grid{display:grid;grid-template-columns:290px 1fr;gap:20px}
+article,aside{background:#161f23;border:1px solid #304045;border-radius:10px;min-width:0}
+article{padding:24px}aside{padding:12px}
+input,button{font:inherit;color:inherit;background:transparent;border:0;border-radius:6px;padding:9px;cursor:pointer}
+input{background:#0e1619;width:100%;cursor:text;margin-bottom:12px}
+button:hover{background:#243237}button[aria-pressed=true]{background:#20403b;color:#98f1ce}
+aside button{display:block;text-align:left;width:100%;padding:15px 12px;margin-bottom:5px}
+aside .row{margin-top:8px;font:13px monospace}
+h2{font-size:18px;font-weight:500;margin:0 0 10px}
+strong{font-size:36px;font-weight:500}p{color:#aec0c5;line-height:1.55;margin:10px 0}
+svg{touch-action:pan-y pinch-zoom;width:100%;display:block;overflow:visible;cursor:crosshair;margin:14px 0}
+a,output{color:#8be5c3}output{font:13px monospace}
+footer{line-height:1.6}#read{min-height:24px}#note{border-top:1px solid #304045;padding-top:16px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}aside button{padding:8px}aside .row{display:inline-flex;float:right;margin:2px}aside code{display:none}article{padding:15px}}
+
+#scenario{margin-top:24px;border-top:3px solid #86ebc3}
+#scenario p{line-height:1.55;color:#c2d2d3;max-width:80ch}
+#scenario h2{margin-top:16px}
+#controls,.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px}
+#controls input{margin:7px 0 0;font-size:16px;min-width:0}
+.totals{grid-template-columns:1fr 1fr}
+.totals div{background:#102c29;padding:16px;border-radius:8px;overflow-wrap:anywhere}
+.totals b{display:block;color:#9af3cd;font-size:clamp(20px,3vw,30px);margin-top:6px}
+.totals div+div{background:#31291f}
+.totals div+div b{color:#ffca85}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:24px 0}
+.comparison figure{margin:0;min-width:0}
+.comparison figcaption{font-weight:600}
+.legend,#yearDetail{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px}
+.annualBar,.legend span:first-child::before{background:#86ebc3}
+.onceBar,.legend span+span::before{background:repeating-linear-gradient(135deg,#ffca85 0 4px,#b57639 4px 6px)}
+#yearBars{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;position:relative;margin:28px 0 0}
+#yearBars::before{content:"0 · baseline";position:absolute;bottom:100%;border-bottom:1px solid #abc2c6;width:100%;color:#abc2c6;font-size:12px;padding-bottom:3px}
+#yearBars.positive{margin:8px 0 28px}
+#yearBars.positive::before{bottom:0;transform:translateY(100%);border-bottom:0;border-top:1px solid #abc2c6;padding:3px 0 0}
+#yearBars button{padding:0;border-radius:0;font-size:13px;color:#c2d2d3;line-height:24px}
+#yearBars button[aria-pressed=true]{background:#ffffff10;color:white;font-weight:650}
+#yearBars.zero::after{content:"Both paths show zero in all five years after rounding.";grid-area:1/1/2/-1;padding:24px 8px;text-align:center;color:#c2d2d3}
+#yearBars.zero .bars{height:20px}
+#yearBars button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.bars{display:flex;gap:3px;justify-content:center;height:148px}
+.bars span{width:31%;max-width:24px}
+.positive .bars{align-items:end}
+.positive button{display:flex;flex-direction:column-reverse;align-items:stretch}
+#yearDetail{overflow-wrap:anywhere;color:#c2d2d3;gap:5px 12px}
+#yearDetail span:nth-child(2){color:#86ebc3}
+#yearDetail span:last-child{color:#ffca85}
+.scrollTable{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right}
+caption{text-align:left;color:#abc2c6;margin-bottom:10px}
+th,td{border-bottom:1px solid #354349;padding:10px 5px}
+th:first-child,td:first-child{text-align:left}
+summary{cursor:pointer;color:#9af3cd;padding:10px 0}
+#scenarioError:not(:empty),#loadWarning{color:#ffce8b}
+@media(max-width:950px){.comparison{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){#controls,.totals{grid-template-columns:1fr}table{font-size:12px}th,td{padding:9px 3px}}
+</style>
+<header><div><i>◢◢</i>Second Order</div><small>US ECONOMY &nbsp; / &nbsp; SAVED DATA</small></header>
+<main><h1>Labor &amp; housing</h1>
+<p id="loadWarning">Chart unavailable until scripts load. Open the complete dashboard in a browser with JavaScript enabled.</p><div class="grid"><aside><input aria-label="Search indicators" id="search" placeholder="Search name or series ID"><div id="list"></div></aside>
+<article><h2 id="title"></h2><div class="row"><strong id="value"></strong><small id="date"></small></div>
+<div class="row"><p id="change"></p><div id="ranges"></div></div>
+<svg id="plot" tabindex="0" role="img" aria-label="Monthly values. Use arrow keys to explore."></svg>
+<output id="read" aria-live="polite"></output>
+<p id="note"></p><div class="row"><a id="source" target="_blank" rel="noopener"></a><button id="download">↓ Export CSV</button></div></article></div>
+<article id="scenario" aria-labelledby="question">
+<div class="row"><small>SCENARIO / ILLUSTRATIVE INPUTS</small><button id="restore">Reset example</button></div>
+<h2 id="question">How would a change in net immigration affect the US labor force?</h2>
+<p>Compare the same change every year with a change in year one only. Enter a negative number for fewer net migrants relative to baseline.</p>
+<div id="controls">
+<label>Change in people<input type="number" id="delta" value="-100" step="1"></label>
+<label>Eligible share (%)<input type="number" id="eligible" value="80" min="0" max="100" step="any"></label>
+<label>Participation among eligible (%)<input type="number" id="participation" value="62.5" min="0" max="100" step="any"></label>
+</div>
+<p id="scenarioError" role="alert">Scenario unavailable until scripts load. Open the complete dashboard in a browser.</p>
+<div id="results" hidden>
+<div aria-live="polite" aria-atomic="true">
+<h3 id="headline"></h3>
+<div class="totals"><div>Every year<b id="annualTotal"></b></div><div>Year one only<b id="onceTotal"></b></div></div>
+</div>
+<div class="comparison">
+<figure aria-labelledby="timingTitle">
+<figcaption id="timingTitle">Labor force difference in people</figcaption>
+<div class="legend"><span>Every year</span><span>Year one only</span></div>
+<div id="yearBars" role="group" aria-label="Inspect yearly differences from baseline"></div>
+<div id="yearDetail"></div>
+</figure>
+<div class="scrollTable" tabindex="0" role="region" aria-label="Five-year scenario results">
+<table><caption>Change from baseline in people · nearest whole person</caption>
+<thead><tr><th>Year</th><th>Population<br>Every year</th><th>Labor force<br>Every year</th><th>Labor force<br>Year one only</th></tr></thead>
+<tbody id="increments"></tbody></table></div>
+</div>
+<p id="calculation"></p>
+</div>
+<details><summary>How the comparison works</summary>
+<p>Baseline means no change to the original migration path, so every difference starts at zero. Each year's change adds to the previous population difference. Multiply that total by the eligible share and then by participation. Only displayed results are rounded.</p>
+<p>The labor force includes people working or looking for work. These differences do not measure jobs created or lost. The example percentages are assumptions, independent of the historical indicators above.</p>
+<p>Each group stays in the population with fixed rates. Aging, later departures, mortality and changes in wages or hiring can alter real outcomes. Age 16 or older alone does not establish civilian noninstitutional status. This scenario is not a forecast.</p>
+</details>
+</article>
+</main><footer>Monthly · Seasonally adjusted · Gaps indicate missing observations
+<span>Source data via FRED, Federal Reserve Bank of St. Louis</span></footer>
+<script>const series = {"CLF16OV":[["2015-01",157030.0],["2015-02",156644.0],["2015-03",156643.0],["2015-04",157060.0],["2015-05",157651.0],["2015-06",157062.0],["2015-07",156997.0],["2015-08",157172.0],["2015-09",156733.0],["2015-10",157167.0],["2015-11",157463.0],["2015-12",158035.0],["2016-01",158280.0],["2016-02",158640.0],["2016-03",159179.0],["2016-04",159141.0],["2016-05",158784.0],["2016-06",158967.0],["2016-07",159194.0],["2016-08",159562.0],["2016-09",159714.0],["2016-10",159605.0],["2016-11",159506.0],["2016-12",159678.0],["2017-01",159620.0],["2017-02",159859.0],["2017-03",160137.0],["2017-04",160345.0],["2017-05",160068.0],["2017-06",160192.0],["2017-07",160462.0],["2017-08",160586.0],["2017-09",161140.0],["2017-10",160309.0],["2017-11",160579.0],["2017-12",160535.0],["2018-01",160914.0],["2018-02",161778.0],["2018-03",161686.0],["2018-04",161771.0],["2018-05",161848.0],["2018-06",162210.0],["2018-07",162341.0],["2018-08",161660.0],["2018-09",162087.0],["2018-10",162602.0],["2018-11",162836.0],["2018-12",163206.0],["2019-01",162963.0],["2019-02",162999.0],["2019-03",162904.0],["2019-04",162586.0],["2019-05",162751.0],["2019-06",163168.0],["2019-07",163590.0],["2019-08",163774.0],["2019-09",164092.0],["2019-10",164416.0],["2019-11",164496.0],["2019-12",164699.0],["2020-01",164377.0],["2020-02",164467.0],["2020-03",162559.0],["2020-04",156269.0],["2020-05",158101.0],["2020-06",159994.0],["2020-07",160132.0],["2020-08",160706.0],["2020-09",160174.0],["2020-10",161003.0],["2020-11",160629.0],["2020-12",160745.0],["2021-01",160081.0],["2021-02",160248.0],["2021-03",160439.0],["2021-04",160799.0],["2021-05",160806.0],["2021-06",161202.0],["2021-07",161543.0],["2021-08",161527.0],["2021-09",161454.0],["2021-10",161736.0],["2021-11",162243.0],["2021-12",162466.0],["2022-01",163614.0],["2022-02",163978.0],["2022-03",164271.0],["2022-04",163847.0],["2022-05",164372.0],["2022-06",164059.0],["2022-07",164076.0],["2022-08",164653.0],["2022-09",164561.0],["2022-10",164620.0],["2022-11",164402.0],["2022-12",164983.0],["2023-01",165943.0],["2023-02",166443.0],["2023-03",166707.0],["2023-04",166674.0],["2023-05",166896.0],["2023-06",166958.0],["2023-07",167169.0],["2023-08",167760.0],["2023-09",167725.0],["2023-10",167661.0],["2023-11",168090.0],["2023-12",167388.0],["2024-01",167308.0],["2024-02",167569.0],["2024-03",167983.0],["2024-04",167923.0],["2024-05",167807.0],["2024-06",168034.0],["2024-07",168395.0],["2024-08",168492.0],["2024-09",168662.0],["2024-10",168395.0],["2024-11",168248.0],["2024-12",168506.0],["2025-01",170696.0],["2025-02",170441.0],["2025-03",170641.0],["2025-04",171054.0],["2025-05",170492.0],["2025-06",170380.0],["2025-07",170412.0],["2025-08",170750.0],["2025-09",171261.0],["2025-10",null],["2025-11",171541.0],["2025-12",171495.0],["2026-01",170465.0],["2026-02",170483.0],["2026-03",170087.0],["2026-04",169995.0],["2026-05",170078.0],["2026-06",169358.0],["2026-07",169094.0],["2026-08",169777.0],["2026-09",170262.0],["2026-10",170683.0],["2026-11",170505.0]],"CIVPART":[["2015-01",62.9],["2015-02",62.7],["2015-03",62.6],["2015-04",62.8],["2015-05",62.9],["2015-06",62.7],["2015-07",62.6],["2015-08",62.6],["2015-09",62.4],["2015-10",62.5],["2015-11",62.5],["2015-12",62.7],["2016-01",62.7],["2016-02",62.8],["2016-03",63.0],["2016-04",62.9],["2016-05",62.7],["2016-06",62.7],["2016-07",62.8],["2016-08",62.9],["2016-09",62.9],["2016-10",62.8],["2016-11",62.7],["2016-12",62.7],["2017-01",62.8],["2017-02",62.9],["2017-03",62.9],["2017-04",63.0],["2017-05",62.8],["2017-06",62.8],["2017-07",62.9],["2017-08",62.9],["2017-09",63.1],["2017-10",62.7],["2017-11",62.7],["2017-12",62.7],["2018-01",62.7],["2018-02",63.0],["2018-03",62.9],["2018-04",62.9],["2018-05",62.9],["2018-06",63.0],["2018-07",63.0],["2018-08",62.6],["2018-09",62.8],["2018-10",62.9],["2018-11",62.9],["2018-12",63.0],["2019-01",63.1],["2019-02",63.1],["2019-03",63.0],["2019-04",62.8],["2019-05",62.9],["2019-06",63.0],["2019-07",63.1],["2019-08",63.1],["2019-09",63.2],["2019-10",63.3],["2019-11",63.3],["2019-12",63.3],["2020-01",63.3],["2020-02",63.3],["2020-03",62.6],["2020-04",60.1],["2020-05",60.8],["2020-06",61.5],["2020-07",61.5],["2020-08",61.7],["2020-09",61.4],["2020-10",61.7],["2020-11",61.5],["2020-12",61.5],["2021-01",61.4],["2021-02",61.4],["2021-03",61.5],["2021-04",61.6],["2021-05",61.6],["2021-06",61.7],["2021-07",61.8],["2021-08",61.7],["2021-09",61.7],["2021-10",61.8],["2021-11",61.9],["2021-12",62.0],["2022-01",62.2],["2022-02",62.3],["2022-03",62.4],["2022-04",62.2],["2022-05",62.3],["2022-06",62.2],["2022-07",62.1],["2022-08",62.3],["2022-09",62.2],["2022-10",62.2],["2022-11",62.1],["2022-12",62.3],["2023-01",62.4],["2023-02",62.5],["2023-03",62.6],["2023-04",62.6],["2023-05",62.6],["2023-06",62.6],["2023-07",62.6],["2023-08",62.8],["2023-09",62.7],["2023-10",62.6],["2023-11",62.8],["2023-12",62.5],["2024-01",62.5],["2024-02",62.6],["2024-03",62.7],["2024-04",62.6],["2024-05",62.6],["2024-06",62.6],["2024-07",62.7],["2024-08",62.7],["2024-09",62.7],["2024-10",62.5],["2024-11",62.4],["2024-12",62.5],["2025-01",62.6],["2025-02",62.5],["2025-03",62.5],["2025-04",62.6],["2025-05",62.4],["2025-06",62.3],["2025-07",62.2],["2025-08",62.3],["2025-09",62.5],["2025-10",null],["2025-11",62.5],["2025-12",62.4],["2026-01",62.1],["2026-02",62.0],["2026-03",61.9],["2026-04",61.8],["2026-05",61.8],["2026-06",61.5],["2026-07",61.4],["2026-08",61.6],["2026-09",61.8],["2026-10",61.9],["2026-11",61.8]],"UNRATE":[["2015-01",5.7],["2015-02",5.5],["2015-03",5.4],["2015-04",5.4],["2015-05",5.6],["2015-06",5.3],["2015-07",5.2],["2015-08",5.1],["2015-09",5.0],["2015-10",5.0],["2015-11",5.1],["2015-12",5.0],["2016-01",4.8],["2016-02",4.9],["2016-03",5.0],["2016-04",5.1],["2016-05",4.8],["2016-06",4.9],["2016-07",4.8],["2016-08",4.9],["2016-09",5.0],["2016-10",4.9],["2016-11",4.7],["2016-12",4.7],["2017-01",4.7],["2017-02",4.6],["2017-03",4.4],["2017-04",4.4],["2017-05",4.4],["2017-06",4.3],["2017-07",4.3],["2017-08",4.4],["2017-09",4.3],["2017-10",4.2],["2017-11",4.2],["2017-12",4.1],["2018-01",4.0],["2018-02",4.1],["2018-03",4.0],["2018-04",4.0],["2018-05",3.8],["2018-06",4.0],["2018-07",3.8],["2018-08",3.8],["2018-09",3.7],["2018-10",3.8],["2018-11",3.8],["2018-12",3.9],["2019-01",4.0],["2019-02",3.8],["2019-03",3.8],["2019-04",3.7],["2019-05",3.6],["2019-06",3.6],["2019-07",3.7],["2019-08",3.6],["2019-09",3.5],["2019-10",3.6],["2019-11",3.6],["2019-12",3.6],["2020-01",3.6],["2020-02",3.5],["2020-03",4.4],["2020-04",14.8],["2020-05",13.2],["2020-06",11.0],["2020-07",10.2],["2020-08",8.4],["2020-09",7.8],["2020-10",6.9],["2020-11",6.7],["2020-12",6.7],["2021-01",6.4],["2021-02",6.2],["2021-03",6.1],["2021-04",6.1],["2021-05",5.8],["2021-06",5.9],["2021-07",5.4],["2021-08",5.1],["2021-09",4.7],["2021-10",4.5],["2021-11",4.1],["2021-12",3.9],["2022-01",4.0],["2022-02",3.9],["2022-03",3.7],["2022-04",3.7],["2022-05",3.6],["2022-06",3.6],["2022-07",3.5],["2022-08",3.6],["2022-09",3.5],["2022-10",3.6],["2022-11",3.6],["2022-12",3.5],["2023-01",3.5],["2023-02",3.6],["2023-03",3.5],["2023-04",3.4],["2023-05",3.6],["2023-06",3.6],["2023-07",3.5],["2023-08",3.7],["2023-09",3.7],["2023-10",3.9],["2023-11",3.7],["2023-12",3.8],["2024-01",3.7],["2024-02",3.9],["2024-03",3.9],["2024-04",3.9],["2024-05",3.9],["2024-06",4.1],["2024-07",4.2],["2024-08",4.2],["2024-09",4.1],["2024-10",4.1],["2024-11",4.2],["2024-12",4.1],["2025-01",4.0],["2025-02",4.2],["2025-03",4.2],["2025-04",4.2],["2025-05",4.3],["2025-06",4.1],["2025-07",4.3],["2025-08",4.3],["2025-09",4.4],["2025-10",null],["2025-11",4.5],["2025-12",4.4],["2026-01",4.3],["2026-02",4.4],["2026-03",4.3],["2026-04",4.3],["2026-05",4.3],["2026-06",4.2],["2026-07",4.1],["2026-08",4.1],["2026-09",4.2],["2026-10",4.1],["2026-11",4.0]],"HOUST":[["2015-01",1085.0],["2015-02",886.0],["2015-03",960.0],["2015-04",1190.0],["2015-05",1079.0],["2015-06",1205.0],["2015-07",1146.0],["2015-08",1130.0],["2015-09",1224.0],["2015-10",1058.0],["2015-11",1172.0],["2015-12",1146.0],["2016-01",1092.0],["2016-02",1225.0],["2016-03",1111.0],["2016-04",1163.0],["2016-05",1148.0],["2016-06",1203.0],["2016-07",1239.0],["2016-08",1171.0],["2016-09",1068.0],["2016-10",1313.0],["2016-11",1140.0],["2016-12",1252.0],["2017-01",1190.0],["2017-02",1271.0],["2017-03",1190.0],["2017-04",1146.0],["2017-05",1157.0],["2017-06",1249.0],["2017-07",1206.0],["2017-08",1159.0],["2017-09",1181.0],["2017-10",1257.0],["2017-11",1273.0],["2017-12",1177.0],["2018-01",1299.0],["2018-02",1277.0],["2018-03",1318.0],["2018-04",1276.0],["2018-05",1357.0],["2018-06",1192.0],["2018-07",1208.0],["2018-08",1288.0],["2018-09",1250.0],["2018-10",1221.0],["2018-11",1181.0],["2018-12",1095.0],["2019-01",1226.0],["2019-02",1121.0],["2019-03",1191.0],["2019-04",1272.0],["2019-05",1293.0],["2019-06",1243.0],["2019-07",1240.0],["2019-08",1375.0],["2019-09",1311.0],["2019-10",1325.0],["2019-11",1353.0],["2019-12",1548.0],["2020-01",1581.0],["2020-02",1549.0],["2020-03",1266.0],["2020-04",936.0],["2020-05",1039.0],["2020-06",1266.0],["2020-07",1526.0],["2020-08",1396.0],["2020-09",1473.0],["2020-10",1543.0],["2020-11",1543.0],["2020-12",1614.0],["2021-01",1624.0],["2021-02",1398.0],["2021-03",1688.0],["2021-04",1489.0],["2021-05",1600.0],["2021-06",1664.0],["2021-07",1600.0],["2021-08",1596.0],["2021-09",1576.0],["2021-10",1587.0],["2021-11",1707.0],["2021-12",1711.0],["2022-01",1693.0],["2022-02",1730.0],["2022-03",1700.0],["2022-04",1807.0],["2022-05",1546.0],["2022-06",1556.0],["2022-07",1382.0],["2022-08",1532.0],["2022-09",1481.0],["2022-10",1446.0],["2022-11",1434.0],["2022-12",1296.0],["2023-01",1358.0],["2023-02",1395.0],["2023-03",1366.0],["2023-04",1343.0],["2023-05",1609.0],["2023-06",1420.0],["2023-07",1464.0],["2023-08",1321.0],["2023-09",1369.0],["2023-10",1380.0],["2023-11",1522.0],["2023-12",1504.0],["2024-01",1378.0],["2024-02",1555.0],["2024-03",1297.0],["2024-04",1379.0],["2024-05",1329.0],["2024-06",1318.0],["2024-07",1269.0],["2024-08",1394.0],["2024-09",1357.0],["2024-10",1370.0],["2024-11",1300.0],["2024-12",1494.0],["2025-01",1353.0],["2025-02",1491.0],["2025-03",1346.0],["2025-04",1400.0],["2025-05",1289.0],["2025-06",1379.0],["2025-07",1432.0],["2025-08",1291.0],["2025-09",1319.0],["2025-10",1273.0],["2025-11",1319.0],["2025-12",1378.0],["2026-01",1385.0],["2026-02",1346.0],["2026-03",1522.0],["2026-04",1414.0],["2026-05",1182.0],["2026-06",1439.0],["2026-07",1369.0],["2026-08",1280.0],["2026-09",1191.0],["2026-10",1309.0]]}
+</script><script>const el = id => document.getElementById(id)
+const names = {
+ CLF16OV:['Civilian labor force','People age 16 and older who are employed or unemployed in the civilian noninstitutional population. Changes reflect both population size and participation.'],
+ CIVPART:['Participation rate','Share of the civilian noninstitutional population age 16 and older in the labor force.'],
+ UNRATE:['Unemployment rate','Share of the labor force that is unemployed. People outside the labor force are excluded from the denominator.'],
+ HOUST:['Housing starts','New privately owned housing units where construction has begun, expressed at an annual rate. This measures building activity. Demand also depends on household formation, prices and financing.']
+}
+let id='CLF16OV', months=60, rows, cursor
+const fmt=(v,key=id)=>v==null?'Missing':['CIVPART','UNRATE'].includes(key)?v.toFixed(1)+'%':(v/1000).toFixed(3)+'M'
+const label=d=>new Date(d+'-01T12:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'})
+function button(parent,html,selected,action){
+ const b=document.createElement('button')
+ b.innerHTML=html
+ b.setAttribute('aria-pressed',selected)
+ b.onclick=()=>{
+  for(const option of el(parent).children)
+   option.setAttribute('aria-pressed',option===b)
+  action()
+ }
+ el(parent).appendChild(b)
+}
+function menu(){
+ el('list').innerHTML=''
+ for(const [key,[name]] of Object.entries(names)){
+  if(!(name+' '+key).toLowerCase().includes(el('search').value.trim().toLowerCase())) continue
+  button('list',name+'<span class="row"><code>'+key+'</code>'+fmt(series[key].at(-1)[1],key)+'</span>',key===id,()=>{id=key;render()})
+ }
+ if(!el('list').children.length) el('list').textContent='No matching indicators'
+}
+function render(){
+ const data=series[id], [date,v]=data.at(-1), prior=data.at(-13)?.[1]
+ const rate=['UNRATE','CIVPART'].includes(id)
+ const diff=v==null || prior==null || (!rate && prior===0) ? null :
+  rate?v-prior:100*(v/prior-1)
+ el('title').textContent=names[id][0]
+ el('date').textContent=label(date)+' · '+id
+ el('value').textContent=fmt(v)
+ el('change').textContent=!Number.isFinite(diff)?'Yearly comparison unavailable':(diff>0?'+':'')+diff.toFixed(1)+(rate?' pp':'%')+' year over year'
+ el('note').textContent=names[id][1]
+ el('source').href='https://fred.stlouisfed.org/series/'+id
+ el('source').textContent=(id==='HOUST'?'Census / HUD':'BLS')+' via FRED ↗'
+ rows=data.slice(-months)
+ cursor=rows.length-1
+ chart()
+}
+function chart(){
+ const plot=el('plot'), w=Math.max(260,plot.clientWidth), h=265
+ const values=rows.map(r=>r[1]).filter(v=>v!=null)
+ const low=Math.min(...values), span=Math.max(Math.max(...values)-low,0.1)
+ const x=i=>65+i*(w-80)/(rows.length-1), y=v=>220-200*(v-low)/span
+ plot.setAttribute('viewBox','0 0 '+w+' '+h)
+ let html='', path='', pen=false
+ for(let i=0;values.length && i<=4;i++){
+  const v=low+span*i/4
+  html+='<path stroke="#344146" d="M65 '+y(v)+'H'+w+'"/><text x="0" y="'+(y(v)+4)+'">'+fmt(v)+'</text>'
+ }
+ const ticks=w<480?2:4
+ for(let t=0;t<=ticks;t++){
+  const i=Math.round((rows.length-1)*t/ticks)
+  html+='<text text-anchor="'+(t===ticks?'end':'middle')+'" x="'+x(i)+'" y="250">'+label(rows[i][0])+'</text>'
+ }
+ rows.forEach(([d,v],i)=>{
+  if(v==null){pen=false;return}
+  path+=(pen?'L':'M')+x(i)+' '+y(v)
+  pen=true
+ })
+ plot.innerHTML='<g fill="#a5b9bc" font-family="monospace" font-size="11">'+html+'</g><path fill="none" stroke="#86ebc3" stroke-width="2.5" d="'+path+'"/><g id="marker"></g>'
+ const inspect=i=>{
+  cursor=Math.max(0,Math.min(i,rows.length-1))
+  const [d,v]=rows[cursor], pos=x(cursor)
+  el('marker').innerHTML='<path d="M'+pos+' 14V225" stroke="#8ba2a5" stroke-dasharray="3 4"/>'+(v==null?'':'<circle fill="#86ebc3" cx="'+pos+'" cy="'+y(v)+'" r="5"/>')
+  el('read').textContent=label(d)+'  ·  '+fmt(v)
+ }
+ plot.onpointerdown=plot.onpointermove=e=>{
+  const bounds=plot.getBoundingClientRect()
+  const localX=(e.clientX-bounds.left)*w/bounds.width
+  inspect(Math.round((localX-65)/(w-80)*(rows.length-1)))
+ }
+ plot.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();inspect(cursor+(e.key==='ArrowRight'?1:-1))}}
+ inspect(cursor)
+}
+el('search').oninput=menu
+el('download').onclick=()=>{
+ const a=document.createElement('a')
+ const unit={CLF16OV:'thousands_of_people',HOUST:'thousands_of_units_annual_rate'}[id]||'percent'
+ a.href='data:text/csv;charset=utf-8,'+encodeURIComponent('month,'+id+'_'+unit+'\n'+rows.map(r=>r.join(',')).join('\n'))
+ a.download=id+'-'+months+'m.csv'
+ a.click()
+}
+menu()
+for(const n of [12,36,60,120])
+ button('ranges',n/12+'Y',months===n,()=>{months=n;render()})
+window.onresize=chart
+render()
+
+el('loadWarning').hidden=true
+</script><script>// Annual net migration differences relative to a baseline, in people.
+// Each cohort stays in the population with unchanged eligibility and participation.
+// This simple scenario excludes aging, mortality, later departures and indirect effects.
+function laborScenario(annualDifferences, eligibleShare, participation) {
+  if (!Array.isArray(annualDifferences) || annualDifferences.length !== 5 ||
+      !Array.from(annualDifferences).every(Number.isFinite)) {
+    throw new TypeError('Provide five annual differences in people')
+  }
+  for (const rate of [eligibleShare, participation]) {
+    if (!Number.isFinite(rate) || rate < 0 || rate > 1)
+      throw new RangeError('Shares must be between zero and one')
+  }
+  let populationDifference = 0
+  return annualDifferences.map((difference, index) => {
+    populationDifference += difference
+    if (!Number.isFinite(populationDifference))
+      throw new RangeError('Population difference overflow in year ' + (index + 1))
+    const eligibleDifference = populationDifference * eligibleShare
+    return {year:index+1, populationDifference, eligibleDifference,
+            laborForceDifference:eligibleDifference * participation}
+  })
+}
+
+if (typeof module !== 'undefined') module.exports = laborScenario
+</script><script>// Convert a validated percentage into an exact ratio for display rounding.
+// Number.toString() can use scientific notation for very small percentages.
+function percentRatio(percent) {
+  const [decimal, exponent='0'] = String(percent).split('e')
+  const [whole, fraction=''] = decimal.split('.')
+  return [BigInt(whole+fraction), 10n ** BigInt(2+fraction.length-Number(exponent))]
+}
+
+// Inputs are people and percentages. Baseline differences are zero in every year.
+function comparePaths(delta, eligible, participation) {
+  if (!Number.isSafeInteger(delta) || !Number.isSafeInteger(delta * 5))
+    throw new RangeError('Enter a whole number of people small enough for five years.')
+  if (![eligible,participation].every(x=>Number.isFinite(x) && x>=0 && x<=100))
+    throw new RangeError('Both percentages must be between 0 and 100.')
+  const run = typeof module !== 'undefined' ? require('./labor.js') : laborScenario
+  const [e,ed]=percentRatio(eligible)
+  const [p,pd]=percentRatio(participation)
+  const denominator=ed*pd
+  function withDisplayCount(row) {
+    // Round half a person away from zero once, without a floating-point tie
+    // error (25 * 0.58 is just below 14.5). Keep the model outputs unchanged.
+    const numerator=BigInt(row.populationDifference)*e*p
+    const half=denominator/2n
+    const displayParticipants=Number((numerator+(numerator<0n ? -half : half))/denominator)
+    return {...row,displayParticipants}
+  }
+  return [Array(5).fill(delta), [delta,0,0,0,0]].map(path=>
+    run(path,eligible/100,participation/100).map(withDisplayCount))
+}
+if (typeof module !== 'undefined') module.exports=comparePaths
+else {
+  const get = id=>document.getElementById(id)
+  const magnitude = Math.abs
+  const format = x=>magnitude(x).toLocaleString('en-US')
+  const signed = x=>magnitude(x)===0?'0':(x<0?'−':'+')+format(x)
+  function describe(x) {
+    if (!magnitude(x)) return 'no difference after rounding'
+    return format(x)+(x<0?' fewer':' more')+(magnitude(x)===1?' participant':' participants')
+  }
+  function drawTiming(annual,once) {
+    const chart=get('yearBars')
+    const detail=get('yearDetail')
+    // Use the same whole people as the table, including changes that round to zero.
+    const pairs=annual.map((row,i)=>[row.displayParticipants,once[i].displayParticipants])
+    const scale=Math.max(...pairs.flat().map(magnitude))
+    chart.classList.toggle('zero',scale===0)
+    chart.classList.toggle('positive',scale>0 && pairs.at(-1)[0]>0)
+    chart.replaceChildren()
+    pairs.forEach((pair,i)=>{
+      const button=document.createElement('button')
+      const labels=['Year '+annual[i].year,'Every year '+signed(pair[0]),'Year one only '+signed(pair[1])]
+      button.setAttribute('aria-label',labels.join(', '))
+      const bars=document.createElement('span')
+      bars.className='bars'
+      pair.forEach((value,j)=>{
+        const bar=document.createElement('span')
+        bar.className=j===0?'annualBar':'onceBar'
+        bar.style.height=(scale ? magnitude(value)/scale*100 : 0)+'%'
+        bars.append(bar)
+      })
+      button.append(bars,labels[0])
+      chart.append(button)
+      function inspect() {
+        for(const option of chart.children)
+          option.setAttribute('aria-pressed',option===button)
+        detail.replaceChildren(...labels.map(label=>{
+          const span=document.createElement('span')
+          span.textContent=label
+          return span
+        }))
+      }
+      button.onclick=button.onfocus=inspect
+      if(i===annual.length-1)inspect()
+    })
+  }
+  function updateScenario() {
+    const fields=['delta','eligible','participation'].map(get)
+    const results=get('results')
+    try {
+      const values=fields.map(f=>f.valueAsNumber)
+      const [annual,once]=comparePaths(...values)
+      const a=annual[4].displayParticipants, b=once[4].displayParticipants
+      get('headline').textContent='Year 5 vs. baseline'
+      get('annualTotal').textContent=describe(a)
+      get('onceTotal').textContent=describe(b)
+      drawTiming(annual,once)
+      const rows=get('increments')
+      rows.replaceChildren()
+      annual.forEach((r,i)=>{
+        const tr=rows.insertRow()
+        for(const value of [r.year,signed(r.populationDifference),signed(r.displayParticipants),signed(once[i].displayParticipants)])
+          tr.insertCell().textContent=value
+      })
+      get('calculation').textContent='Year 5, repeated change • '+signed(annual[4].populationDifference)+' people × '+values[1]+'% × '+values[2]+'% ≈ '+signed(a)+(magnitude(a)===1?' participant.':' participants.')
+      get('scenarioError').textContent=''
+      results.hidden=false
+    } catch(e) {
+      results.hidden=true
+      get('scenarioError').textContent=e instanceof RangeError?e.message:'Scenario unavailable. Reload the dashboard.'
+    }
+  }
+  get('controls').oninput=updateScenario
+  get('restore').onclick=()=>{
+    for(const id of ['delta','eligible','participation'])get(id).value=get(id).defaultValue
+    updateScenario()
+  }
+  updateScenario()
+}
+</script></html>
