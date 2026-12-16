@@ -92,3 +92,5 @@ for(const n of [12,36,60,120])
  button('ranges',n/12+'Y',months===n,()=>{months=n;render()})
 window.onresize=chart
 render()
+
+el('loadWarning').hidden=true

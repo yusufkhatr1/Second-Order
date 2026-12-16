@@ -18,4 +18,12 @@ data.js is a saved monthly FRED snapshot of CLF16OV, CIVPART, UNRATE and HOUST. 
 
 labor.js estimates the change in labor force size relative to a baseline. Each annual net migration difference contributes once to the cumulative population difference. Fixed eligibility and participation shares convert the result to potential participants. This ignores aging, subsequent exits and behavioral effects. The test inputs are illustrative.
 
-The next milestone is to connect the model to the explorer with editable assumptions and a five-year breakdown. Keep scenarios visibly separate from observed series.
+Open index.html with its sibling scripts in a browser. Below the historical chart, scenario.js uses labor.js to compare repeated and one-time migration changes against zero differences. Example shares are assumptions. Run node scenario.test.js for comparison and input checks.
+
+Select a year in the scenario chart by click, tap or Tab to compare labor force differences. Bars share a zero baseline and scale to the largest absolute difference shown in the table. The chart, totals and table round once to the nearest whole person using the decimal percentages. Half-person ties round away from zero, so ±25 people at 58% eligibility and 100% participation display as ±15 in year one. The model keeps unrounded results.
+
+To rebuild the offline preview from the project root, run
+
+    node -e 'const fs=require("node:fs"), read=f=>fs.readFileSync(f,"utf8"); fs.writeFileSync("SecondOrder.html",read("index.html").replace(/<script src="(\w+\.js)"><\/script>/g,(_,f)=>"<script>"+read(f)+"</script>"))'
+
+With the local server running, open http://localhost:8000/tests/timing.html to check both versions at 1280, 390 and 320 pixels. The checks cover bar sizes, direction, rounding, year selection, invalid inputs and reset.
