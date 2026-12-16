@@ -8,7 +8,9 @@ Use Node.js 22 or later. No package installation, API keys or network access req
 
     node labor.test.js
 
-Expected output is 7 checks passed. Open index.html in a browser for the historical explorer or serve the project folder with python3 -m http.server 8000 and visit http://localhost:8000.
+Expected output is `46 checks passed`. Tests cover all five yearly records, input validation and cumulative overflow. If adding finite differences exceeds the numeric range, the model throws a `RangeError` before applying the shares.
+
+Open index.html in a browser for the historical explorer or serve the project folder with python3 -m http.server 8000 and visit http://localhost:8000.
 
 ## Data and assumptions
 

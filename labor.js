@@ -13,6 +13,8 @@ function laborScenario(annualDifferences, eligibleShare, participation) {
   let populationDifference = 0
   return annualDifferences.map((difference, index) => {
     populationDifference += difference
+    if (!Number.isFinite(populationDifference))
+      throw new RangeError('Population difference overflow in year ' + (index + 1))
     const eligibleDifference = populationDifference * eligibleShare
     return {year:index+1, populationDifference, eligibleDifference,
             laborForceDifference:eligibleDifference * participation}
