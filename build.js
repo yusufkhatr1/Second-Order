@@ -2,6 +2,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const prices = require('./investigations/washer/prices')
+const validateSnapshot = require('./snapshot')
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8')
 const check = process.argv.includes('--check')
 function output(file, contents) {
@@ -10,6 +11,8 @@ function output(file, contents) {
   } else fs.writeFileSync(path.join(__dirname, file), contents)
 }
 
+const snapshot = read('data.js')
+validateSnapshot(snapshot)
 const csv = prices(read('investigations/washer/bls.tsv'))
 if (csv !== read('investigations/washer/prices.csv'))
   throw Error('Washer CSV differs from the saved BLS extract. Review the data before rebuilding.')
@@ -22,7 +25,8 @@ output('investigations/washer/monthly.js',
   'const appliancePrices = ' + JSON.stringify(raw) + '\n')
 
 const html = read('index.html').replace(/<script src="([\w./-]+\.js)"><\/script>/g,
-  (_, file) => '<script>' + read(file) + '</script>')
+  (_, file) => '<script>' + (file === 'data.js' ? snapshot : read(file)) + '</script>')
 if (/<script\s+src=/.test(html)) throw Error('Unbundled script in standalone preview')
 output('SecondOrder.html', html)
-console.log(check ? 'Washer data and standalone HTML match sources' : 'Rebuilt washer data and SecondOrder.html')
+console.log(check ? 'FRED snapshot validated. Washer data and standalone HTML match sources'
+                  : 'FRED snapshot validated. Rebuilt washer data and SecondOrder.html')
