@@ -1,6 +1,6 @@
 # Second Order
 
-A US labor and housing explorer with a separate five-year net migration scenario model.
+Explore US labor and housing data, investigate 2018 washer tariffs or compare five-year net migration scenarios.
 
 ## Run locally or in Codex Cloud
 
@@ -22,8 +22,21 @@ Open index.html with its sibling scripts in a browser. Below the historical char
 
 Select a year in the scenario chart by click, tap or Tab to compare labor force differences. Bars share a zero baseline and scale to the largest absolute difference shown in the table. The chart, totals and table round once to the nearest whole person using the decimal percentages. Half-person ties round away from zero, so ±25 people at 58% eligibility and 100% participation display as ±15 in year one. The model keeps unrounded results.
 
-To rebuild the offline preview from the project root, run
+## Washer investigation and offline build
 
-    node -e 'const fs=require("node:fs"), read=f=>fs.readFileSync(f,"utf8"); fs.writeFileSync("SecondOrder.html",read("index.html").replace(/<script src="(\w+\.js)"><\/script>/g,(_,f)=>"<script>"+read(f)+"</script>"))'
+Open SecondOrder.html in a browser and select Investigations or the trade question. Both builds also support the #washer fragment. Use the month buttons, tap the chart or focus it and press the arrow keys, Home or End. Change the base month to see the sensitivity of the comparison. The headline keeps its January baseline. Expand the sources section to export both raw and indexed monthly values for the chosen base.
+
+The [data notes](investigations/washer/README.md) document the saved extract. The build verifies prices.csv against bls.tsv, generates investigations/washer/monthly.js and bundles all local scripts into SecondOrder.html. Run these commands from the repository root.
+
+    node investigations/washer/prices.test.js
+    node investigations/washer/chart.test.js
+    node build.js
+    node build.js --check
+
+Use the last command on its own to verify the checked-in outputs without changing any files. Open http://localhost:8000/tests/washer.html with the local server running for navigation, interaction and export checks in both builds.
 
 With the local server running, open http://localhost:8000/tests/timing.html to check both versions at 1280, 390 and 320 pixels. The checks cover bar sizes, direction, rounding, year selection, invalid inputs and reset.
+
+The overview uses the latest saved labor force month and the same calendar month a year earlier. The supporting rates use those same dates. Indicator cards use each series' own latest month, with separate 24-month sparklines and year-over-year changes in percent for levels or percentage points for rates. The chart range controls the large chart and its CSV export. Research questions without a working destination are labeled in research.
+
+Open http://localhost:8000/tests/overview.html on the local server to exercise both builds at 1280, 390 and 320 pixels. It checks search, navigation targets, all 16 indicator/range combinations, CSV contents, missing values, focus and synthetic touch pointers. Physical touch and scrolling still need a device check.
