@@ -6,8 +6,44 @@ const names = {
  HOUST:['Housing starts','New privately owned housing units where construction has begun, expressed at an annual rate. This measures building activity. Demand also depends on household formation, prices and financing.']
 }
 let id='CLF16OV', months=60, rows, cursor
-const fmt=(v,key=id)=>v==null?'Missing':['CIVPART','UNRATE'].includes(key)?v.toFixed(1)+'%':(v/1000).toFixed(3)+'M'
-const label=d=>new Date(d+'-01T12:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'})
+const isRate=key=>key==='CIVPART'||key==='UNRATE'
+const fmt=(v,key=id)=>v==null?'Missing':isRate(key)?v.toFixed(1)+'%':(v/1000).toFixed(3)+'M'
+const label=(d,month='short')=>new Date(d+'-01T12:00Z').toLocaleDateString('en-US',{month,year:'numeric',timeZone:'UTC'})
+
+// Match calendar months even when the series have different release dates.
+function endpoints(key,date){
+ const get=month=>series[key].find(row=>row[0]===month)?.[1]
+ const previous=(Number(date.slice(0,4))-1)+date.slice(4)
+ return [get(previous),get(date)]
+}
+function comparison(key,date){
+ const [prior,v]=endpoints(key,date), rate=isRate(key)
+ if(v==null || prior==null || (!rate && prior===0)) return 'YoY unavailable'
+ const diff=rate?v-prior:100*(v/prior-1)
+ return (diff<0?'−':diff>0?'+':'')+Math.abs(diff).toFixed(rate?1:2)+(rate?' pp':'%')+' YoY'
+}
+function overview(){
+ const date=series.CLF16OV.at(-1)[0]
+ const [prior,v]=endpoints('CLF16OV',date)
+ el('period').textContent=label(date,'long')
+ let headline='US labor force data unavailable'
+ if(v!=null){
+  headline='The US labor force stood at '+fmt(v,'CLF16OV')+' people'
+  if(prior!=null){
+   const change=Math.abs(v-prior)
+   const amount=change<1000?(change*1000).toLocaleString('en-US')+' people':(change/1000).toFixed(2)+' million'
+   headline='The US labor force '+(change===0?'was unchanged':(v>prior?'rose':'fell')+' by '+amount)+' over the past year'
+  }
+ }
+ el('lead').textContent=headline
+ function movement(key,name){
+  const [a,b]=endpoints(key,date)
+  if(a==null || b==null) return name+' lacks a yearly comparison'
+  if(a===b) return name+' was unchanged at '+fmt(b,key)
+  return name+(b>a?' rose':' fell')+' from '+fmt(a,key)+' to '+fmt(b,key)
+ }
+ el('context').textContent=movement('CIVPART','Participation')+', while '+movement('UNRATE','the unemployment rate')+'.'
+}
 function button(parent,html,selected,action){
  const b=document.createElement('button')
  b.innerHTML=html
@@ -19,62 +55,81 @@ function button(parent,html,selected,action){
  }
  el(parent).appendChild(b)
 }
+// Separate subpaths keep gaps visible in both the large chart and sparklines.
+function geometry(data,left,right,top,bottom){
+ const values=data.map(r=>r[1]).filter(v=>v!=null)
+ const low=values.length?Math.min(...values):0
+ const span=values.length?Math.max(...values)-low:0
+ const x=i=>left+i*(right-left)/Math.max(1,data.length-1)
+ const y=v=>bottom-(bottom-top)*(span?(v-low)/span:0.5)
+ let path='', pen=false
+ data.forEach(([,v],i)=>{
+  if(v==null){pen=false;return}
+  path+=(pen?'L':'M')+x(i)+' '+y(v).toFixed(2)
+  pen=true
+ })
+ return {x,y,path,low,span}
+}
+function sparkline(data){
+ const {path,y}=geometry(data.slice(-24),2,116,3,37)
+ const last=data.at(-1)[1]
+ const dot=last==null?'':'<circle fill="currentColor" cx="116" cy="'+y(last)+'" r="2.5"/>'
+ return '<svg viewBox="0 0 120 40" aria-hidden="true"><path stroke="currentColor" stroke-width="1.7" fill="none" d="'+path+'"/>'+dot+'</svg>'
+}
 function menu(){
- el('list').innerHTML=''
+ el('list').replaceChildren()
  for(const [key,[name]] of Object.entries(names)){
   if(!(name+' '+key).toLowerCase().includes(el('search').value.trim().toLowerCase())) continue
-  button('list',name+'<span class="row"><code>'+key+'</code>'+fmt(series[key].at(-1)[1],key)+'</span>',key===id,()=>{id=key;render()})
+  const data=series[key], [date,v]=data.at(-1)
+  const meta='<span class="row meta"><span>'+comparison(key,date)+'</span>'+label(date)+'</span>'
+  button('list',name+'<b>'+fmt(v,key)+'</b>'+sparkline(data)+meta,key===id,()=>{id=key;render()})
  }
- if(!el('list').children.length) el('list').textContent='No matching indicators'
+ el('empty').hidden=el('list').childElementCount>0
 }
 function render(){
- const data=series[id], [date,v]=data.at(-1), prior=data.at(-13)?.[1]
- const rate=['UNRATE','CIVPART'].includes(id)
- const diff=v==null || prior==null || (!rate && prior===0) ? null :
-  rate?v-prior:100*(v/prior-1)
+ const units={CLF16OV:'Millions of people',HOUST:'Millions of units at an annual rate'}
  el('title').textContent=names[id][0]
- el('date').textContent=label(date)+' · '+id
- el('value').textContent=fmt(v)
- el('change').textContent=!Number.isFinite(diff)?'Yearly comparison unavailable':(diff>0?'+':'')+diff.toFixed(1)+(rate?' pp':'%')+' year over year'
+ el('units').textContent=(units[id]||'Percent')+' / Monthly, seasonally adjusted'
+ el('definition').textContent=names[id][0]+'.'
  el('note').textContent=names[id][1]
  el('source').href='https://fred.stlouisfed.org/series/'+id
  el('source').textContent=(id==='HOUST'?'Census / HUD':'BLS')+' via FRED ↗'
- rows=data.slice(-months)
+ el('seriesId').textContent=id
+ rows=series[id].slice(-months)
+ const gaps=rows.filter(r=>r[1]==null)
+ el('gap').textContent=gaps.length?'Missing · '+gaps.map(r=>label(r[0])).join(', '):''
  cursor=rows.length-1
  chart()
 }
 function chart(){
- const plot=el('plot'), w=Math.max(260,plot.clientWidth), h=265
- const values=rows.map(r=>r[1]).filter(v=>v!=null)
- const low=Math.min(...values), span=Math.max(Math.max(...values)-low,0.1)
- const x=i=>65+i*(w-80)/(rows.length-1), y=v=>220-200*(v-low)/span
+ const plot=el('plot'), w=plot.clientWidth, h=plot.clientHeight
+ const left=54, right=w-10, bottom=h-33
+ const {x,y,path,low,span}=geometry(rows,left,right,15,bottom)
  plot.setAttribute('viewBox','0 0 '+w+' '+h)
- let html='', path='', pen=false
- for(let i=0;values.length && i<=4;i++){
+ let html=''
+ const steps=span?4:0
+ for(let i=0;path && i<=steps;i++){
   const v=low+span*i/4
-  html+='<path stroke="#344146" d="M65 '+y(v)+'H'+w+'"/><text x="0" y="'+(y(v)+4)+'">'+fmt(v)+'</text>'
+  const tick=isRate(id)?v.toFixed(2):(v/1000).toFixed(id==='HOUST'?3:2)
+  html+='<path stroke="#303a4a" d="M'+left+' '+y(v)+'H'+right+'"/><text x="0" y="'+(y(v)+4)+'">'+tick+'</text>'
  }
- const ticks=w<480?2:4
+ const ticks=w<560?2:5
  for(let t=0;t<=ticks;t++){
   const i=Math.round((rows.length-1)*t/ticks)
-  html+='<text text-anchor="'+(t===ticks?'end':'middle')+'" x="'+x(i)+'" y="250">'+label(rows[i][0])+'</text>'
+  html+='<text text-anchor="'+(t===ticks?'end':'middle')+'" x="'+x(i)+'" y="'+(h-6)+'">'+label(rows[i][0])+'</text>'
  }
- rows.forEach(([d,v],i)=>{
-  if(v==null){pen=false;return}
-  path+=(pen?'L':'M')+x(i)+' '+y(v)
-  pen=true
- })
- plot.innerHTML='<g fill="#a5b9bc" font-family="monospace" font-size="11">'+html+'</g><path fill="none" stroke="#86ebc3" stroke-width="2.5" d="'+path+'"/><g id="marker"></g>'
+ plot.innerHTML='<g fill="#b3bfce" font-family="monospace" font-size="11">'+html+'</g><path fill="none" stroke="#91e1cc" stroke-width="2.5" stroke-linejoin="round" d="'+path+'"/><g id="marker"></g>'
  const inspect=i=>{
   cursor=Math.max(0,Math.min(i,rows.length-1))
   const [d,v]=rows[cursor], pos=x(cursor)
-  el('marker').innerHTML='<path d="M'+pos+' 14V225" stroke="#8ba2a5" stroke-dasharray="3 4"/>'+(v==null?'':'<circle fill="#86ebc3" cx="'+pos+'" cy="'+y(v)+'" r="5"/>')
-  el('read').textContent=label(d)+'  ·  '+fmt(v)
+  const guide='<path d="M'+pos+' 10V'+bottom+'" stroke="#8ba2a5" stroke-dasharray="3 4"/>'
+  el('marker').innerHTML=guide+(v==null?'':'<circle fill="#91e1cc" cx="'+pos+'" cy="'+y(v)+'" r="5"/>')
+  el('read').textContent=label(d)+' · '+fmt(v)
  }
  plot.onpointerdown=plot.onpointermove=e=>{
   const bounds=plot.getBoundingClientRect()
   const localX=(e.clientX-bounds.left)*w/bounds.width
-  inspect(Math.round((localX-65)/(w-80)*(rows.length-1)))
+  inspect(Math.round((localX-left)/(right-left)*(rows.length-1)))
  }
  plot.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();inspect(cursor+(e.key==='ArrowRight'?1:-1))}}
  inspect(cursor)
@@ -87,10 +142,13 @@ el('download').onclick=()=>{
  a.download=id+'-'+months+'m.csv'
  a.click()
 }
+document.querySelector('a[href="#methodology"]').onclick=()=>{el('methodology').open=true}
+if(location.hash==='#methodology') el('methodology').open=true
+overview()
 menu()
 for(const n of [12,36,60,120])
  button('ranges',n/12+'Y',months===n,()=>{months=n;render()})
-window.onresize=chart
 render()
+new ResizeObserver(chart).observe(el('plot'))
 
 el('loadWarning').hidden=true

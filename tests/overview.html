@@ -1,0 +1,81 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Overview checks</title>
+<pre id="report">Serve the project on localhost to run these checks.</pre>
+<iframe title="Overview under test" height="900"></iframe>
+<script>
+const frame=document.querySelector('iframe')
+const report=document.getElementById('report')
+function check(ok,message){
+  if(!ok) throw Error(message)
+}
+function exercise(doc){
+  const get=id=>doc.getElementById(id)
+  const search=query=>{
+    get('search').value=query
+    get('search').dispatchEvent(new Event('input'))
+  }
+  search('no match')
+  check(!get('empty').hidden,'empty search')
+  search('civpart')
+  check(get('list').childElementCount===1 && get('empty').hidden,'series search')
+  search('')
+  check(get('list').childElementCount===4,'clear search')
+  check(!doc.querySelector('.intro').textContent.match(/NaN|undefined|Infinity/),'overview numbers')
+  check(doc.querySelectorAll('.question[href]').length===1 && doc.querySelector('a.question').hash==='#scenario','working question')
+  for(const link of doc.querySelectorAll('a[href^="#"]')) check(get(link.hash.slice(1)),'navigation')
+  // Capture the exact download without writing dozens of files.
+  let csv,filename
+  doc.defaultView.HTMLAnchorElement.prototype.click=function(){
+    csv=decodeURIComponent(this.href.split(',')[1]).split('\n')
+    filename=this.download
+  }
+  const plot=get('plot')
+  const expected={CLF16OV:'thousands_of_people',CIVPART:'percent',UNRATE:'percent',HOUST:'thousands_of_units_annual_rate'}
+  for(const [i,[id,unit]] of Object.entries(expected).entries()){
+    get('list').children[i].click()
+    check(get('source').href.endsWith('/'+id) && get('seriesId').textContent===id,'source '+id)
+    for(const range of get('ranges').children){
+      const months=parseInt(range.textContent)*12
+      range.focus()
+      range.click()
+      check(doc.activeElement===range && range.getAttribute('aria-pressed')==='true','range focus')
+      check(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth,'page overflow')
+      get('download').click()
+      check(filename===id+'-'+months+'m.csv' && csv.length===months+1,'CSV range')
+      check(csv.shift()==='month,'+id+'_'+unit,'CSV units')
+      const gap=csv.findIndex(row=>row.endsWith(','))
+      check(Boolean(get('gap').textContent)===(gap!==-1),'missing month notice')
+      const [date,value]=csv.at(-1).split(',')
+      const displayed=value===''?'Missing':unit==='percent'?Number(value).toFixed(1)+'%':(value/1000).toFixed(3)+'M'
+      check(get('read').textContent.endsWith(displayed) && get('list').children[i].querySelector('b').textContent===displayed,'latest value '+date)
+      const bounds=plot.getBoundingClientRect()
+      for(const [x,index] of [[bounds.left,0],[bounds.right,months-1]]){
+        plot.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',clientX:x}))
+        const month=new Date(csv[index].split(',')[0]+'-01T12:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'})
+        check(get('read').textContent.startsWith(month),'touch pointer endpoint')
+      }
+      if(gap!==-1){
+        for(let j=months-1;j>gap;j--) plot.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft'}))
+        check(get('read').textContent.endsWith('Missing') && !plot.querySelector('circle'),'gap inspection')
+      }
+    }
+  }
+}
+async function run(){
+  report.textContent=''
+  for(const file of ['index.html','SecondOrder.html']){
+    for(const width of [1280,390,320]){
+      report.textContent+=file+' at '+width+'px … '
+      frame.width=width
+      const loaded=new Promise(resolve=>frame.onload=resolve)
+      frame.src='../'+file
+      await loaded
+      exercise(frame.contentDocument)
+      report.textContent+='PASS\n'
+    }
+  }
+  report.textContent+='All overview checks passed.'
+}
+if(location.protocol!=='file:')run().catch(error=>report.textContent+='FAIL '+error)
+</script>

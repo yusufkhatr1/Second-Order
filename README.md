@@ -27,3 +27,7 @@ To rebuild the offline preview from the project root, run
     node -e 'const fs=require("node:fs"), read=f=>fs.readFileSync(f,"utf8"); fs.writeFileSync("SecondOrder.html",read("index.html").replace(/<script src="(\w+\.js)"><\/script>/g,(_,f)=>"<script>"+read(f)+"</script>"))'
 
 With the local server running, open http://localhost:8000/tests/timing.html to check both versions at 1280, 390 and 320 pixels. The checks cover bar sizes, direction, rounding, year selection, invalid inputs and reset.
+
+The overview uses the latest saved labor force month and the same calendar month a year earlier. The supporting rates use those same dates. Indicator cards use each series' own latest month, with separate 24-month sparklines and year-over-year changes in percent for levels or percentage points for rates. The chart range controls the large chart and its CSV export. Research questions without a working destination are labeled in research.
+
+Open http://localhost:8000/tests/overview.html on the local server to exercise both builds at 1280, 390 and 320 pixels. It checks search, navigation targets, all 16 indicator/range combinations, CSV contents, missing values, focus and synthetic touch pointers. Physical touch and scrolling still need a device check.

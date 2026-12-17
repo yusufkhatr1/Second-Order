@@ -2,27 +2,113 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Second Order | US indicators</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101619;color:#edf2ef;font:15px system-ui;font-variant-numeric:tabular-nums}
-header,main,footer{max-width:1240px;margin:auto;padding:24px 4%}
-header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{border-bottom:1px solid #334044;font-size:20px;font-weight:650;letter-spacing:-.6px}
-i{color:#86ebc3;font-style:normal;margin-right:10px}small,footer,code{font:12px monospace;letter-spacing:.5px;color:#9fb2b7}
-h1{font:normal clamp(32px,4vw,52px) Georgia;margin:10px 0 26px}
-.grid{display:grid;grid-template-columns:290px 1fr;gap:20px}
-article,aside{background:#161f23;border:1px solid #304045;border-radius:10px;min-width:0}
-article{padding:24px}aside{padding:12px}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--navy:#0e141e;--panel:#171f2c;--line:#303a4a;--mint:#91e1cc;--muted:#b3bfce;--blue:#abbcf9;--gold:#f4cf95}
+body{margin:0;background:var(--navy);color:#f2f6fc;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,.bar,footer{width:min(93%,1440px);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.bar,.row,nav,.brand,.tools,#ranges{display:flex;align-items:center}
+.bar,.row{justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{gap:12px;font-size:23px;font-weight:700;letter-spacing:-.6px}
+.brand svg{fill:var(--mint);width:26px}
+nav{gap:clamp(18px,3.5vw,56px)}
+nav a{padding:23px 0 20px;border-bottom:3px solid transparent;color:var(--muted)}
+nav a[aria-current],nav a:hover{color:var(--mint);border-color:currentColor}
+a,summary,output,#download{color:var(--mint);text-decoration:none}
+a:hover,summary:hover,#download:hover{text-decoration:underline}
+nav a:hover{text-decoration:none}
+small,code,output,.meta{font:600 12px/1.4 ui-monospace,Menlo,monospace;color:var(--muted)}
+small{text-transform:uppercase;letter-spacing:.05em}
+.intro{margin:26px 0 22px}
+.intro small,.question small{color:var(--mint)}
+h1,.sectionTitle{font:normal clamp(29px,3vw,45px)/1.15 Georgia,serif;letter-spacing:-.02em;margin:8px 0}
+p{color:var(--muted);line-height:1.55;margin:10px 0}
+.intro p{font-size:clamp(16px,1.35vw,21px);margin:0}
+.grid{display:grid;grid-template-columns:minmax(300px,28%) minmax(0,1fr);gap:18px}
+article,aside,.question{background:var(--panel);border-radius:9px;min-width:0}
+article{padding:20px 24px}
 input,button{font:inherit;color:inherit;background:transparent;border:0;border-radius:6px;padding:9px;cursor:pointer}
-input{background:#0e1619;width:100%;cursor:text;margin-bottom:12px}
-button:hover{background:#243237}button[aria-pressed=true]{background:#20403b;color:#98f1ce}
-aside button{display:block;text-align:left;width:100%;padding:15px 12px;margin-bottom:5px}
-aside .row{margin-top:8px;font:13px monospace}
-h2{font-size:18px;font-weight:500;margin:0 0 10px}
-strong{font-size:36px;font-weight:500}p{color:#aec0c5;line-height:1.55;margin:10px 0}
-svg{touch-action:pan-y pinch-zoom;width:100%;display:block;overflow:visible;cursor:crosshair;margin:14px 0}
-a,output{color:#8be5c3}output{font:13px monospace}
-footer{line-height:1.6}#read{min-height:24px}#note{border-top:1px solid #304045;padding-top:16px}
-@media(max-width:850px){.grid{grid-template-columns:1fr}aside button{padding:8px}aside .row{display:inline-flex;float:right;margin:2px}aside code{display:none}article{padding:15px}}
-
+input{background:var(--navy);width:100%;cursor:text;border:1px solid var(--line)}
+input::placeholder{color:#aab7c9}
+button:hover,a.question:hover{background:#222f40}
+button[aria-pressed=true]{background:#1f313c;color:var(--mint)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+:target{scroll-margin-top:14px}
+aside{display:flex;flex-direction:column}
+.searchBox{display:flex;align-items:center;gap:10px;margin:0 16px;border-bottom:1px solid var(--line);color:var(--muted)}
+.searchBox svg{width:17px;flex:none}
+#search{padding:11px 0;background:transparent;border:none;font-size:14px}
+#list{display:grid;grid-auto-rows:1fr}
+#empty{padding:12px 18px;color:var(--muted)}
+#list button{position:relative;text-align:left;padding:10px 18px;border-left:3px solid transparent;border-radius:4px;font-weight:600}
+#list button+button{border-top:1px solid var(--line)}
+#list [aria-pressed=true]{border-left-color:var(--mint)}
+#list b{display:block;color:#f2f6fc;font-size:23px;margin:1px 0 3px}
+#list svg{position:absolute;right:6%;top:33%;width:33%;color:var(--blue)}
+#list [aria-pressed=true] svg{color:var(--mint)}
+h2{font-size:clamp(20px,1.7vw,28px);line-height:1.25;margin:0}
+#units{font-size:14px;margin:5px 0 0}
+.tools{gap:10px}
+#ranges button{font:600 13px ui-monospace,Menlo,monospace;padding:9px 12px}
+#download{border-left:1px solid var(--line);border-radius:0;font-size:14px;font-weight:600;padding-left:18px}
+#history{display:flex;flex-direction:column}
+#plot{touch-action:pan-y pinch-zoom;width:100%;display:block;cursor:crosshair;margin:12px 0;flex:1;min-height:260px;height:0}
+.chartFoot{font-size:13px;color:var(--muted)}
+.chartFoot a,output{color:var(--muted)}
+output{color:var(--mint)}
+#investigations{margin:24px 0 16px}
+.sectionTitle{font-size:clamp(24px,2vw,32px);margin-bottom:14px}
+.questions{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.question{padding:16px 20px;color:inherit}
+.question b{display:block;font-size:clamp(16px,1.4vw,22px);line-height:1.35;margin-top:9px;text-wrap:balance}
+.question small{color:var(--gold)}
+a.question small{color:var(--blue)}
+a.question::before{content:"→";float:right;font-size:22px;line-height:1;color:var(--blue)}
+#methodology,footer{font-size:14px;color:var(--muted)}
+#methodology p{max-width:94ch}
+footer{padding:22px 0}
+@media(max-width:1000px){
+ .bar>small{display:none}
+ #history{padding:16px}
+ .grid{gap:12px}
+ .chartFoot{gap:6px 14px}
+}
+@media(max-width:800px){
+ .grid,.questions{grid-template-columns:minmax(0,1fr)}
+ .bar{padding-top:12px;gap:0}
+ .bar>small{display:block}
+ nav{order:3;width:100%;justify-content:space-between;gap:0;font-size:14px}
+ nav a{padding:12px 0 9px}
+ .intro{margin:18px 0}
+ #list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #list button{padding:8px 10px;font-size:14px}
+ #list b{font-size:19px}
+ #list svg{display:none}
+ #search{font-size:16px}
+ #list .meta{font-size:11px;gap:3px}
+ #history .row{gap:6px}
+ #plot{flex:none;height:245px;min-height:0}
+ .questions{gap:9px}
+ .question{padding:14px}
+}
+@media(max-width:560px){
+ .brand{font-size:19px;gap:8px}
+ .brand svg{width:21px}
+ .bar small{font-size:10px}
+ nav a:first-child{display:none}
+ nav{font-size:clamp(12px,3.55vw,15px)}
+ h1{font-size:clamp(24px,6.5vw,30px)}
+ .intro p{font-size:14px}
+ #list button{font-size:clamp(12px,3.55vw,15px);padding:7px}
+ #list .meta{font-size:clamp(10px,2.9vw,12px)}
+ #history,article{padding:13px}
+ #units{font-size:12px}
+ .tools{width:100%;justify-content:space-between;gap:2px}
+ #ranges button,#download{padding:10px 9px;font-size:13px}
+ #plot{height:205px;margin:3px 0 8px}
+ .chartFoot a,output,code{font-size:11px}
+ #gap{width:100%}
+}
 #scenario{margin-top:24px;border-top:3px solid #86ebc3}
 #scenario p{line-height:1.55;color:#c2d2d3;max-width:80ch}
 #scenario h2{margin-top:16px}
@@ -66,14 +152,64 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
 @media(max-width:950px){.comparison{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:650px){#controls,.totals{grid-template-columns:1fr}table{font-size:12px}th,td{padding:9px 3px}}
 </style>
-<header><div><i>◢◢</i>Second Order</div><small>US ECONOMY &nbsp; / &nbsp; SAVED DATA</small></header>
-<main><h1>Labor &amp; housing</h1>
-<p id="loadWarning">Chart unavailable until scripts load. Open the complete dashboard in a browser with JavaScript enabled.</p><div class="grid"><aside><input aria-label="Search indicators" id="search" placeholder="Search name or series ID"><div id="list"></div></aside>
-<article><h2 id="title"></h2><div class="row"><strong id="value"></strong><small id="date"></small></div>
-<div class="row"><p id="change"></p><div id="ranges"></div></div>
-<svg id="plot" tabindex="0" role="img" aria-label="Monthly values. Use arrow keys to explore."></svg>
-<output id="read" aria-live="polite"></output>
-<p id="note"></p><div class="row"><a id="source" target="_blank" rel="noopener"></a><button id="download">↓ Export CSV</button></div></article></div>
+<body id="overview">
+<header>
+ <div class="bar">
+  <div class="brand"><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M0 24V14H6V24ZM10 24V7H16V24ZM20 24V0H26V24Z"/></svg>Second Order</div>
+  <nav aria-label="Dashboard">
+   <a href="#overview" aria-current="page">Overview</a>
+   <a href="#explore">Explore</a>
+   <a href="#investigations">Investigations</a>
+   <a href="#scenario">Simulator</a>
+   <a href="#methodology">Methodology</a>
+  </nav>
+  <small>US &nbsp; / &nbsp; Saved data</small>
+ </div>
+</header>
+<main>
+<section class="intro">
+ <small>Economic overview &nbsp; / &nbsp; <span id="period"></span></small>
+ <h1 id="lead">US labor and housing</h1>
+ <p id="context"></p>
+ <p id="loadWarning">Chart unavailable until scripts load. Open the complete dashboard in a browser with JavaScript enabled.</p>
+</section>
+<div class="grid" id="explore">
+ <aside aria-label="Indicators">
+  <label class="searchBox">
+   <svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13L19 19"/></svg>
+   <input type="search" aria-label="Search indicators" id="search" placeholder="Search name or series ID">
+  </label>
+  <div id="list"></div>
+  <p id="empty" role="status" hidden>No matching indicators</p>
+ </aside>
+ <article id="history" aria-labelledby="title">
+  <div class="row">
+   <div><h2 id="title"></h2><p id="units"></p></div>
+   <div class="tools"><div id="ranges" role="group" aria-label="Chart range"></div><button id="download">Export CSV</button></div>
+  </div>
+  <svg id="plot" tabindex="0" role="img" aria-label="Monthly values. Use arrow keys to explore."></svg>
+  <div class="row chartFoot">
+   <code><a id="source" target="_blank" rel="noopener"></a> / <span id="seriesId"></span></code>
+   <output id="read" aria-live="polite"></output>
+   <span id="gap"></span>
+  </div>
+ </article>
+</div>
+<section id="investigations" aria-labelledby="questionsTitle">
+ <h2 id="questionsTitle" class="sectionTitle">Questions to explore</h2>
+ <div class="questions">
+  <div class="question"><small>Trade &nbsp; / &nbsp; In research</small><b>What happened to appliance prices after the 2018 washer tariffs?</b></div>
+  <a class="question" href="#scenario"><small>Labor &nbsp; / &nbsp; Simulator</small><b>How could net immigration change the size of the labor force?</b></a>
+  <div class="question"><small>Energy &nbsp; / &nbsp; In research</small><b>Where do higher oil prices show up in household budgets?</b></div>
+ </div>
+</section>
+<details id="methodology">
+ <summary>Indicator definitions and methodology</summary>
+ <p><b id="definition"></b> <span id="note"></span></p>
+ <p>These saved monthly observations are seasonally adjusted. Each indicator shows its own latest month. The overview compares the latest labor force month with the same month a year earlier.</p>
+ <p>YoY means year over year. For rates, subtract last year's rate to get percentage points (pp). For counts, divide the change by last year's level to get a percentage. A missing endpoint or a zero denominator makes the comparison unavailable.</p>
+ <p>M means millions. Housing starts are at an annual rate. The small charts show the last 24 months on separate scales. Gaps mark missing observations. Tap the large chart or use its arrow keys to inspect a month. CSV exports cover the selected range in thousands or percent, with missing values left blank.</p>
+</details>
 <article id="scenario" aria-labelledby="question">
 <div class="row"><small>SCENARIO / ILLUSTRATIVE INPUTS</small><button id="restore">Reset example</button></div>
 <h2 id="question">How would a change in net immigration affect the US labor force?</h2>
@@ -109,6 +245,6 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
 <p>Each group stays in the population with fixed rates. Aging, later departures, mortality and changes in wages or hiring can alter real outcomes. Age 16 or older alone does not establish civilian noninstitutional status. This scenario is not a forecast.</p>
 </details>
 </article>
-</main><footer>Monthly · Seasonally adjusted · Gaps indicate missing observations
-<span>Source data via FRED, Federal Reserve Bank of St. Louis</span></footer>
-<script src="data.js"></script><script src="app.js"></script><script src="labor.js"></script><script src="scenario.js"></script></html>
+</main>
+<footer class="row"><span>Monthly indicators via FRED, Federal Reserve Bank of St. Louis</span><a href="#overview">Back to overview ↑</a></footer>
+<script src="data.js"></script><script src="app.js"></script><script src="labor.js"></script><script src="scenario.js"></script></body></html>
