@@ -102,6 +102,7 @@ function render(){
  chart()
 }
 function chart(){
+ if(el('dashboard').hidden) return
  const plot=el('plot'), w=plot.clientWidth, h=plot.clientHeight
  const left=54, right=w-10, bottom=h-33
  const {x,y,path,low,span}=geometry(rows,left,right,15,bottom)
@@ -142,8 +143,9 @@ el('download').onclick=()=>{
  a.download=id+'-'+months+'m.csv'
  a.click()
 }
-document.querySelector('a[href="#methodology"]').onclick=()=>{el('methodology').open=true}
-if(location.hash==='#methodology') el('methodology').open=true
+for(const link of document.querySelectorAll('#methodLink,a[href="#washerMethods"]')){
+ link.onclick=()=>{el(link.hash.slice(1)).open=true}
+}
 overview()
 menu()
 for(const n of [12,36,60,120])
@@ -152,3 +154,32 @@ render()
 new ResizeObserver(chart).observe(el('plot'))
 
 el('loadWarning').hidden=true
+
+// Keep dashboard controls and chart selection intact across view changes.
+function navigate() {
+ const hash=location.hash
+ const inBrief=hash==='#washer' || hash==='#washerMethods'
+ const switching=el('dashboard').hidden!==inBrief
+ el('dashboard').hidden=inBrief
+ el('washer').hidden=!inBrief
+ const nav=document.querySelector('nav')
+ el('methodLink').href=inBrief?'#washerMethods':'#methodology'
+ for(const link of nav.querySelectorAll('a')){
+  if(link.hash===(inBrief?'#washer':'#overview')) link.setAttribute('aria-current','page')
+  else link.removeAttribute('aria-current')
+ }
+ el('credit').textContent=inBrief?'Consumer Price Index · US Bureau of Labor Statistics':'Monthly indicators via FRED, Federal Reserve Bank of St. Louis'
+ document.title=inBrief?'2018 washer tariffs | Second Order':'Second Order | US indicators'
+ const target=el(hash.slice(1))
+ if(target?.tagName==='DETAILS'){
+  target.open=true
+  target.querySelector('summary').focus({preventScroll:true})
+  target.scrollIntoView()
+ } else if(switching){
+  if(inBrief) el('washerTitle').focus({preventScroll:true})
+  if(hash==='#washer' || !target) window.scrollTo(0,0)
+  else target.scrollIntoView()
+ }
+}
+window.addEventListener('hashchange',navigate)
+navigate()
