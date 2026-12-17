@@ -16,6 +16,15 @@ Open index.html in a browser for the historical explorer or serve the project fo
 
 data.js is a saved monthly FRED snapshot of CLF16OV, CIVPART, UNRATE and HOUST. Missing observations are null. The optional ruby refresh.rb command uses the FRED graph CSV endpoint and requires network access. Review revisions before committing.
 
+Run `node snapshot.test.js` for offline data checks. Both `node build.js` and
+`node build.js --check` validate the snapshot before processing any outputs.
+Each series needs one row per month from January 2015, with an explicit
+`null` for a gap so the chart keeps its calendar spacing. The last row must
+have a value. Minimum coverage is November 2026 for labor and October 2026
+for housing. Later releases can arrive independently. Values must be finite
+and nonnegative, with rates at most 100%. These checks cover structure and
+ranges. Compare with FRED separately to assess freshness or revisions.
+
 labor.js estimates the change in labor force size relative to a baseline. Each annual net migration difference contributes once to the cumulative population difference. Fixed eligibility and participation shares convert the result to potential participants. This ignores aging, subsequent exits and behavioral effects. The test inputs are illustrative.
 
 Open index.html with its sibling scripts in a browser. Below the historical chart, scenario.js uses labor.js to compare repeated and one-time migration changes against zero differences. Example shares are assumptions. Run node scenario.test.js for comparison and input checks.
