@@ -31,6 +31,12 @@ Open index.html with its sibling scripts in a browser. Below the historical char
 
 Select a year in the scenario chart by click, tap or Tab to compare labor force differences. Bars share a zero baseline and scale to the largest absolute difference shown in the table. The chart, totals and table round once to the nearest whole person using the decimal percentages. Half-person ties round away from zero, so ±25 people at 58% eligibility and 100% participation display as ±15 in year one. The model keeps unrounded results.
 
+## Oil comparison data
+
+Run `node investigations/oil/comparison.test.js` to reproduce the
+[2014–15 and 2022 comparisons](investigations/oil/README.md) from six saved
+FRED series. This data preparation step runs separately from the dashboard.
+
 ## Washer investigation and offline build
 
 Open SecondOrder.html in a browser and select Investigations or the trade question. Both builds also support the #washer fragment. Use the month buttons, tap the chart or focus it and press the arrow keys, Home or End. Change the base month to see the sensitivity of the comparison. The headline keeps its January baseline. Expand the sources section to export both raw and indexed monthly values for the chosen base.
