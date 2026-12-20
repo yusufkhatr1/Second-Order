@@ -1,9 +1,9 @@
 const assert = require('node:assert/strict')
 const {readFileSync} = require('node:fs')
 const {join} = require('node:path')
-const prices = require('./prices')
+const prices = require('../../investigations/washer/prices')
 
-const read = file => readFileSync(join(__dirname, file), 'utf8').replaceAll('\r\n', '\n')
+const read = file => readFileSync(join(__dirname, '../../investigations/washer', file), 'utf8').replaceAll('\r\n', '\n')
 const source = read('bls.tsv')
 const csv = prices(source)
 assert.equal(csv, read('prices.csv'))

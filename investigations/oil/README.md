@@ -45,7 +45,7 @@ From the repository root, run the tests and compare fresh output with the
 saved CSV. To check revised data, pass the path to a separate extract as
 the first argument to `comparison.js` and inspect the differences.
 
-    node investigations/oil/comparison.test.js
+    node tests/oil/comparison.test.js
     node investigations/oil/comparison.js | diff -u investigations/oil/comparison.csv -
 
 The script rejects missing, duplicate, unexpected or nonpositive readings.

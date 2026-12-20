@@ -1,9 +1,9 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
-const {oilWindow, oilReading} = require('./chart')
-const {pairLines} = require('../monthly-chart')
-const read = file=>fs.readFileSync(path.join(__dirname,file),'utf8')
+const {oilWindow, oilReading} = require('../../investigations/oil/chart')
+const {pairLines} = require('../../investigations/monthly-chart')
+const read = file=>fs.readFileSync(path.join(__dirname, '../../investigations/oil',file),'utf8')
 const csv = read('comparison.csv')
 assert.equal(JSON.parse(read('monthly.js').split('const oilCSV = ')[1]),csv)
 for(const [base,end,n] of [['2014-06','2015-12',19],['2022-01','2022-12',12]]){

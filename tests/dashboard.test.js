@@ -4,7 +4,7 @@ const path = require('node:path')
 const {monthKeys} = require('../investigations/monthly-chart')
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8')
 const html = read('index.html')
-assert.match(html, /src="investigations\/monthly-chart.js"[\s\S]*src="app.js"/)
+assert.match(html, /src="investigations\/monthly-chart.js"[\s\S]*src="src\/app.js"/)
 for (const length of [12,19,36,60,120]) {
   const plot = {}
   let cursor = length - 1
