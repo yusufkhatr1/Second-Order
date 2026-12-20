@@ -22,7 +22,7 @@ function exercise(doc){
   search('')
   check(get('list').childElementCount===4,'clear search')
   check(!doc.querySelector('.intro').textContent.match(/NaN|undefined|Infinity/),'overview numbers')
-  check(Array.from(doc.querySelectorAll('.question[href]'),a=>a.hash).join(',')==='#washer,#scenario','working question')
+  check(Array.from(doc.querySelectorAll('.question[href]'),a=>a.hash).join(',')==='#washer,#scenario,#oil','working question')
   for(const link of doc.querySelectorAll('a[href^="#"]')) check(get(link.hash.slice(1)),'navigation')
   // Capture the exact download without writing dozens of files.
   let csv,filename
