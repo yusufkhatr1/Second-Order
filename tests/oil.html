@@ -60,6 +60,7 @@ async function exercise(doc){
   }
   check(decodeURIComponent(get('oilDownload').href.split(',')[1]).trim().split('\n').length===32,'CSV')
   await go(get('methodLink'))
+  check(get('methodLink').getAttribute('aria-current')==='location','methods highlighted')
   check(get('oilMethods').open && doc.activeElement.tagName==='SUMMARY','sources focus')
   await go(doc.querySelector('#oil a[href="#washer"]'))
   check(doc.activeElement===get('washerTitle') && get('oil').hidden,'washer focus')

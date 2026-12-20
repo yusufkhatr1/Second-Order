@@ -49,6 +49,11 @@ function exercise(doc){
       const [date,value]=csv.at(-1).split(',')
       const displayed=value===''?'Missing':unit==='percent'?Number(value).toFixed(1)+'%':(value/1000).toFixed(3)+'M'
       check(get('read').textContent.endsWith(displayed) && get('list').children[i].querySelector('b').textContent===displayed,'latest value '+date)
+      check(plot.getAttribute('role')==='slider' && +plot.getAttribute('aria-valuemax')===months-1,'slider range')
+      for(const [key,index] of [['Home',0],['ArrowUp',1],['ArrowRight',2],['ArrowDown',1],['End',months-1]]){
+        plot.dispatchEvent(new KeyboardEvent('keydown',{key}))
+        check(+plot.getAttribute('aria-valuenow')===index && plot.getAttribute('aria-valuetext')===get('read').textContent,'slider '+key)
+      }
       const bounds=plot.getBoundingClientRect()
       for(const [x,index] of [[bounds.left,0],[bounds.right,months-1]]){
         plot.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',clientX:x}))

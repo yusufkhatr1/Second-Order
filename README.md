@@ -1,14 +1,16 @@
 # Second Order
 
-Explore US labor and housing data, investigate oil prices or 2018 washer tariffs or compare five-year net migration scenarios.
+Explore US labor and housing data, investigate oil prices and the 2018 washer tariffs, or compare five-year net migration scenarios.
 
 ## Run locally or in Codex Cloud
 
 Use Node.js 22 or later. No package installation, API keys or network access required for tests.
 
-    node labor.test.js
+    node check.js
 
-Expected output is `46 checks passed`. Tests cover all five yearly records, input validation and cumulative overflow. If adding finite differences exceeds the numeric range, the model throws a `RangeError` before applying the shares.
+This checks the offline build, runs all Node test suites and tests the refresh with temporary data if Ruby is installed. Use `node check.js --require-ruby` to require every suite. Browser checks remain separate.
+
+Open `SecondOrder.html` for the self-contained dashboard. To inspect a monthly chart, tap a month or focus the chart and use the arrow keys. Home and End jump to the first and last months.
 
 Open index.html in a browser for the historical explorer or serve the project folder with python3 -m http.server 8000 and visit http://localhost:8000.
 
