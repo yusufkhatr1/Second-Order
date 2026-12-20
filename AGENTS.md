@@ -14,8 +14,8 @@ How would a change in annual US net immigration affect the size of the labor for
 ## Evidence and implementation
 
 - Keep observed data separate from scenarios. Report differences in people, not jobs. Avoid causal or forecast claims. Show units, dates, sources, transformations, missing values and uncertainty.
-- In labor.js, cumulative annual migration differences times the eligible share times participation give the labor force difference. Fixed shares ignore aging, exits and behavioral responses. The 80% and 62.5% inputs are illustrative. Do not adopt research benchmarks as defaults without approval.
-- Preserve the offline workflow and saved data. Keep changes small. Use Node 22+ and run `node labor.test.js`. Check the actual revision's tests. Independently verify that 100 fewer people annually gives 250 fewer participants by year five at those shares, versus 50 fewer for a one-time reduction.
+- In src/labor.js, cumulative annual migration differences times the eligible share times participation give the labor force difference. Fixed shares ignore aging, exits and behavioral responses. The 80% and 62.5% inputs are illustrative. Do not adopt research benchmarks as defaults without approval.
+- Preserve the offline workflow and saved data. Keep changes small. Use Node 22+ and run `node tests/labor.test.js`. Check the actual revision's tests. Independently verify that 100 fewer people annually gives 250 fewer participants by year five at those shares, versus 50 fewer for a one-time reduction.
 - For UI changes, check desktop and mobile, keyboard focus, touch inspection, missing comparisons and regressions. Report untested behavior explicitly.
 
 ## Handoff

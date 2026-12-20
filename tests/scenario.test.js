@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const compare=require('./scenario.js')
+const compare=require('../src/scenario.js')
 for (const [delta,e,p] of [[-100,80,62.5],[1000,50,50],[0,100,100],[17,100,0],[1,50,50],[-5,0,100]]) {
   const [annual,once]=compare(delta,e,p)
   for(let i=0;i<5;i++) {

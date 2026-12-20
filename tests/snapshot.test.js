@@ -1,9 +1,9 @@
 const assert = require('node:assert/strict')
 const {readFileSync} = require('node:fs')
 const {join} = require('node:path')
-const validate = require('./snapshot')
+const validate = require('../scripts/snapshot')
 
-const saved = readFileSync(join(__dirname, 'data.js'), 'utf8')
+const saved = readFileSync(join(__dirname, '../data/data.js'), 'utf8')
 validate(saved)
 assert.throws(() => validate(saved.replace('const series', 'const other')), /declaration/)
 assert.throws(() => validate(saved + 'extra()'), SyntaxError)

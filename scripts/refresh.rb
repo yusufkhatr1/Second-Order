@@ -35,7 +35,7 @@ def refresh_snapshot(file)
 end
 
 if $PROGRAM_NAME == __FILE__
-  refresh_snapshot(File.join(__dir__, 'data.js')) do |id|
+  refresh_snapshot(File.join(__dir__, '../data/data.js')) do |id|
     URI.open("https://fred.stlouisfed.org/graph/fredgraph.csv?id=#{id}&cosd=2015-01-01",
              open_timeout: 10, read_timeout: 20, &:read)
   end

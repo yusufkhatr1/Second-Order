@@ -1,10 +1,10 @@
 require 'tmpdir'
 require 'date'
-require_relative 'refresh'
+require_relative '../scripts/refresh'
 
 # Replay the saved histories as CSV without contacting FRED or writing to the repo.
 prefix = 'const series = '
-saved = File.read(File.join(__dir__, 'data.js'))
+saved = File.read(File.join(__dir__, '../data/data.js'))
 data = JSON.parse(saved.delete_prefix(prefix))
 csv = {}
 data.each do |id, rows|

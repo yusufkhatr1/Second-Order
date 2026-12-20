@@ -41,7 +41,7 @@ June 2018 with June 2017 (90.169), a different starting month.
 Run offline to check the saved CSV, all 40 indexes, calendar, reported
 endpoints, source formatting and rejection of invalid or incomplete data.
 
-    node investigations/washer/prices.test.js
+    node tests/washer/prices.test.js
     node investigations/washer/prices.js
 
 For an independent refresh, download the linked BLS housing file and

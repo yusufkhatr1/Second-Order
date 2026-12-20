@@ -1,5 +1,5 @@
-// Run with node labor.test.js or jsc labor.js labor.test.js
-const scenario = typeof require === 'function' ? require('./labor.js') : laborScenario
+// Run with node tests/labor.test.js or jsc src/labor.js tests/labor.test.js
+const scenario = typeof require === 'function' ? require('../src/labor.js') : laborScenario
 let checks = 0
 
 function check(changes, eligible, participation, populations, eligibleTotals, laborTotals) {
