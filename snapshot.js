@@ -24,3 +24,13 @@ module.exports = function validateSnapshot(source) {
     if (value === null) throw Error(id + ' missing latest value for ' + last)
   }
 }
+
+// The optional Ruby refresh sends the proposed data.js on standard input.
+if (require.main === module) {
+  try {
+    module.exports(require('node:fs').readFileSync(0, 'utf8'))
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+  }
+}

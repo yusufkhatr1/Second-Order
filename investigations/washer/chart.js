@@ -22,8 +22,7 @@ else {
   const get = id => document.getElementById(id)
   const plot = get('pricesPlot')
   const base = get('pricesBase')
-  const monthLabel = month => new Date(month+'-01T12:00Z').toLocaleDateString('en-US',
-    {month:'short',year:'numeric',timeZone:'UTC'})
+  const {monthLabel} = monthlyChart
   const change = v => v==null ? 'Missing' : (v>100?'+':v<100?'−':'') + Math.abs(v-100).toFixed(2)+'%'
   let data, selected = 17 // June 2018
 
@@ -69,25 +68,9 @@ else {
         <path stroke="currentColor" color="var(--gold)" opacity=".65" stroke-dasharray="3 4" d="M${x(i)} 36V${bottom}"/></g>`
     }
     svg += `<path stroke="#a8b5c5" opacity=".7" d="M${x(selected)} ${top}V${bottom}"/>`
-    for(const j of [1,0]){
-      let path='', pen=false
-      data.forEach(({index},i)=>{
-        if(index[j]==null){ pen=false; return }
-        path += (pen?'L':'M') + x(i)+' '+y(index[j])
-        pen=true
-      })
-      const color = j?'var(--blue)':'var(--mint)'
-      svg += `<path class="priceLine" fill="none" stroke="${color}" stroke-width="2.6"
-        stroke-linejoin="round" stroke-dasharray="${j?'6 4':'none'}" d="${path}"/>`
-      const value = data[selected].index[j]
-      if(value!=null) svg += `<circle cx="${x(selected)}" cy="${y(value)}" r="${j?6:4}" fill="${color}" stroke="var(--panel)" stroke-width="1.5"/>`
-    }
+    svg += monthlyChart.pairLines(data,selected,x,y)
     plot.innerHTML = svg
-    plot.onpointerdown = plot.onpointermove = e => {
-      const offset = e.clientX-plot.getBoundingClientRect().left
-      const i = Math.round((offset-left)/(right-left)*(data.length-1))
-      if(i!==selected) showMonth(i)
-    }
+    monthlyChart.inspect(plot,left,right,data,selected,showMonth)
   }
 
   function updatePrices(){
@@ -103,13 +86,6 @@ else {
   }
   get('prevPrice').onclick = () => showMonth(selected-1)
   get('nextPrice').onclick = () => showMonth(selected+1)
-  plot.onkeydown = e => {
-    const moves = {ArrowRight:selected+1,ArrowUp:selected+1,ArrowLeft:selected-1,ArrowDown:selected-1,Home:0,End:data.length-1}
-    if(Object.hasOwn(moves,e.key)){
-      e.preventDefault()
-      showMonth(moves[e.key])
-    }
-  }
   get('priceCSV').onclick = () => {
     const heading = 'month,laundry_raw,other_appliances_raw,laundry_index,other_appliances_index,base_month'
     const csv = [heading,...data.map(row=>[row.month,...row.raw,...row.index,base.value].join(','))]

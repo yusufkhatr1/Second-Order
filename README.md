@@ -1,6 +1,6 @@
 # Second Order
 
-Explore US labor and housing data, investigate 2018 washer tariffs or compare five-year net migration scenarios.
+Explore US labor and housing data, investigate oil prices or 2018 washer tariffs or compare five-year net migration scenarios.
 
 ## Run locally or in Codex Cloud
 
@@ -14,7 +14,14 @@ Open index.html in a browser for the historical explorer or serve the project fo
 
 ## Data and assumptions
 
-data.js is a saved monthly FRED snapshot of CLF16OV, CIVPART, UNRATE and HOUST. Missing observations are null. The optional ruby refresh.rb command uses the FRED graph CSV endpoint and requires network access. Review revisions before committing.
+`data.js` is a saved monthly FRED snapshot of CLF16OV, CIVPART, UNRATE and
+HOUST. Missing observations are null. The optional `ruby refresh.rb` command
+uses the FRED graph CSV endpoint and requires network access and Node.js 22+
+on your path. It checks the CSV columns and dates, rejects shorter histories
+and runs the same snapshot checks as the build before replacing `data.js`.
+Run `ruby refresh.test.rb` to exercise the refresh offline with temporary
+files. After a live refresh, review revisions and run `node build.js` to
+update the standalone dashboard.
 
 Run `node snapshot.test.js` for offline data checks. Both `node build.js` and
 `node build.js --check` validate the snapshot before processing any outputs.
@@ -35,11 +42,21 @@ Select a year in the scenario chart by click, tap or Tab to compare labor force 
 
 Run `node investigations/oil/comparison.test.js` to reproduce the
 [2014–15 and 2022 comparisons](investigations/oil/README.md) from six saved
-FRED series. This data preparation step runs separately from the dashboard.
+FRED series. The offline build checks the saved comparison CSV against those series
+and embeds it in both views. Open the Energy question or use #oil. Switch
+periods and inspect a month on any panel with a tap, arrow keys, Home or
+End. The chart readouts and monthly tables show energy prices and real
+spending as indexes with percent changes from June 2014 or January 2022.
+CPI rates compare each month with the same month a year earlier.
+The sources section includes the full CSV.
+
+Run `node investigations/oil/chart.test.js` for chart and CSV checks.
+With the local server running, open http://localhost:8000/tests/oil.html
+to test both builds at 1280, 390 and 320 pixels.
 
 ## Washer investigation and offline build
 
-Open SecondOrder.html in a browser and select Investigations or the trade question. Both builds also support the #washer fragment. Use the month buttons, tap the chart or focus it and press the arrow keys, Home or End. Change the base month to see the sensitivity of the comparison. The headline keeps its January baseline. Expand the sources section to export both raw and indexed monthly values for the chosen base.
+Open SecondOrder.html in a browser and select Investigations to see all questions. Choose Trade for the washer study. Both builds also support the #washer fragment. Use the month buttons, tap the chart or focus it and press the arrow keys, Home or End. Change the base month to see the sensitivity of the comparison. The headline keeps its January baseline. Expand the sources section to export both raw and indexed monthly values for the chosen base.
 
 The [data notes](investigations/washer/README.md) document the saved extract. The build verifies prices.csv against bls.tsv, generates investigations/washer/monthly.js and bundles all local scripts into SecondOrder.html. Run these commands from the repository root.
 

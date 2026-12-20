@@ -56,7 +56,7 @@ h2{font-size:clamp(20px,1.7vw,28px);line-height:1.25;margin:0}
 .chartFoot{font-size:13px;color:var(--muted)}
 .chartFoot a,output{color:var(--muted)}
 output{color:var(--mint)}
-#investigations{margin:24px 0 16px}
+.investigations{margin:24px 0 16px}
 .sectionTitle{font-size:clamp(24px,2vw,32px);margin-bottom:14px}
 .questions{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .question{padding:16px 20px;color:inherit}
@@ -212,6 +212,21 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
  #pricesBase{font-size:16px}
 }
 [hidden]{display:none!important}
+#oil{max-width:980px;margin:auto}
+#oil article{margin:12px 0;padding:14px}
+#oil h2{margin:0;font-size:18px}
+#oil svg{display:block;width:100%;height:165px;touch-action:pan-y pinch-zoom;fill:var(--muted);font:11px sans-serif;cursor:crosshair}
+#oil .priceKeys{flex-wrap:wrap;gap:4px 20px;margin:6px 0}
+#oil .priceKeys span+span b{color:var(--blue)}
+#oil .priceKeys b{min-width:0;font-size:15px}
+#oil caption{text-align:left;color:var(--muted);padding-bottom:6px}
+@media(max-width:680px){
+ #oil .priceKeys span::before{flex-shrink:0}
+ #oil .priceKeys b{flex:0 0 132px;margin-left:6px}
+}
+#oil table{min-width:0;table-layout:fixed;font-size:13px}
+#oil th,#oil td{padding:6px 2px;white-space:normal;overflow-wrap:anywhere}
+#oil summary{padding:10px 0}
 </style>
 <body id="overview">
 <header>
@@ -220,7 +235,7 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
   <nav aria-label="Dashboard">
    <a href="#overview" aria-current="page">Overview</a>
    <a href="#explore">Explore</a>
-   <a href="#washer">Investigations</a>
+   <a href="#investigations">Investigations</a>
    <a href="#scenario">Simulator</a>
    <a id="methodLink" href="#methodology">Methodology</a>
   </nav>
@@ -257,12 +272,12 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
   </div>
  </article>
 </div>
-<section id="investigations" aria-labelledby="questionsTitle">
- <h2 id="questionsTitle" class="sectionTitle">Questions to explore</h2>
+<section class="investigations" aria-labelledby="investigations">
+ <h2 id="investigations" tabindex="-1" class="sectionTitle">Questions to explore</h2>
  <div class="questions">
   <a class="question" href="#washer"><small>Trade &nbsp; / &nbsp; Investigation</small><b>What happened to appliance prices after the 2018 washer tariffs?</b></a>
   <a class="question" href="#scenario"><small>Labor &nbsp; / &nbsp; Simulator</small><b>How could net immigration change the size of the labor force?</b></a>
-  <div class="question"><small>Energy &nbsp; / &nbsp; In research</small><b>Where do higher oil prices show up in household budgets?</b></div>
+  <a class="question" href="#oil"><small>Energy &nbsp; / &nbsp; Investigation</small><b>How did inflation and spending move as oil prices changed?</b></a>
  </div>
 </section>
 <details id="methodology">
@@ -310,7 +325,7 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
 </div>
 <section id="washer" aria-labelledby="washerTitle" hidden>
  <div class="intro">
-  <div class="row"><small>Trade / 2018 US washer tariffs</small><a href="#investigations">← Questions</a></div>
+  <div class="row"><small>Trade / 2018 US washer tariffs</small><a href="#investigations">← Questions</a><a href="#oil">Oil prices →</a></div>
   <h1 id="washerTitle" tabindex="-1">Laundry equipment prices rose 12.45% from January to June 2018</h1>
   <p>The US index fell 5.07% in February before rebounding in spring. Other appliances rose 2.22% from January to June.</p>
  </div>
@@ -374,9 +389,33 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
   <p>Import duties apply to customs values. A different rate could change sourcing, quota use, retail margins and prices for competing models. This episode offers no reliable rule for scaling the result to another rate or to overall inflation.</p>
  </details>
 </section>
+<section id="oil" aria-labelledby="oilTitle" hidden>
+ <div class="intro">
+  <div class="row"><small>Energy / US consumption</small><a href="#investigations">← Questions</a><a href="#washer">Washer tariffs →</a></div>
+  <h1 id="oilTitle" tabindex="-1">Oil prices fell in 2014 and surged in early 2022</h1>
+  <p>Real US spending grew from June 2014 to January 2015 and from January to June 2022. These trends alone cannot tell us how much oil prices affected spending or inflation.</p>
+ </div>
+ <div class="row">
+  <div role="group" aria-label="Historical period"><button data-base="2014-06">2014–15</button><button data-base="2022-01">2022</button></div>
+  <div class="stepper"><button id="oilPrev" aria-label="Previous month">‹</button><b id="oilDate" aria-live="polite"></b><button id="oilNext" aria-label="Next month">›</button></div>
+ </div>
+ <p id="oilHint">Tap a chart or focus it and use arrows, Home or End. All three charts follow the same month.</p>
+ <div id="oilPanels"></div>
+ <p>Gasoline enters headline CPI directly. Core CPI excludes both food and energy, so the gap cannot measure oil’s contribution. Income, seasonal demand and other changes can also move spending. Aggregate spending cannot show how individual households adjusted.</p>
+ <details id="oilMethods"><summary>Sources, calculations and monthly CSV</summary>
+  <p>Monthly data via FRED, saved December 17, 2026. Historical readings may be revised. Missing values break the line.</p>
+  <p>EIA unadjusted <a href="https://fred.stlouisfed.org/data/MCOILBRENTEU">Brent</a> and <a href="https://fred.stlouisfed.org/data/GASREGM">US regular gasoline</a>. Price and spending indexes equal 100 × level divided by the first month’s level. Subtract 100 for the percent change since then.</p>
+  <p>BLS unadjusted US city average CPI-U (1982–84 = 100), <a href="https://fred.stlouisfed.org/data/CPIAUCNS">all items</a> and <a href="https://fred.stlouisfed.org/data/CPILFENS">excluding food and energy</a>. Each inflation rate compares with the same month one year earlier.</p>
+  <p>BEA real personal consumption expenditures, <a href="https://fred.stlouisfed.org/data/PCEC96">total</a> and <a href="https://fred.stlouisfed.org/data/DPCCRX1M020SBEA">excluding food and energy</a>, in billions of chained 2017 dollars at seasonally adjusted annual rates.</p>
+  <a id="oilDownload" download="oil-comparison.csv">Download both periods with raw values and indexes</a>
+ </details>
+</section>
 </main>
 <footer class="row"><span id="credit">Monthly indicators via FRED, Federal Reserve Bank of St. Louis</span><a href="#overview">Back to overview ↑</a></footer>
 <script src="data.js"></script><script src="app.js"></script><script src="labor.js"></script><script src="scenario.js"></script>
+<script src="investigations/monthly-chart.js"></script>
 <script src="investigations/washer/monthly.js"></script>
 <script src="investigations/washer/chart.js"></script>
+<script src="investigations/oil/monthly.js"></script>
+<script src="investigations/oil/chart.js"></script>
 </body></html>

@@ -29,6 +29,19 @@ async function exercise(doc){
   get('ranges').children[1].click()
   get('delta').value='-20'
   get('delta').dispatchEvent(new Event('input',{bubbles:true}))
+  const investigations = doc.querySelector('nav a[href="#investigations"]')
+  check(investigations,'Investigations must link to the questions list')
+  async function openQuestions(){
+    await go(investigations)
+    const heading = get('investigations')
+    const top = heading.getBoundingClientRect().top
+    check(!get('dashboard').hidden && get('washer').hidden && get('oil').hidden,'questions view')
+    check(doc.activeElement===heading && top>=-1 && top<win.innerHeight,'questions focus and scroll')
+    check(doc.querySelectorAll('nav [aria-current]').length===1 &&
+      investigations.getAttribute('aria-current')==='location','current section')
+    check(get('methodLink').hash==='#methodology','dashboard methodology')
+  }
+  await openQuestions()
   await go(doc.querySelector('.question[href="#washer"]'))
   check(!get('washer').hidden && get('dashboard').hidden,'card navigation')
   check(get('washerTitle').textContent.includes('12.45%') && get('washer').textContent.includes('2.22%'),'headline')
@@ -73,8 +86,13 @@ async function exercise(doc){
   await go(doc.querySelector('#washer a[href="#investigations"]'))
   check(!get('dashboard').hidden && get('washer').hidden && get('seriesId').textContent==='CIVPART','restore dashboard')
   check(get('ranges').children[1].getAttribute('aria-pressed')==='true' && get('annualTotal').textContent==='50 fewer participants','preserve inputs')
-  await go(doc.querySelector('nav a[href="#washer"]'))
+  await go(doc.querySelector('.question[href="#washer"]'))
   values('Feb 2018','−5.07%','+0.54%')
+  await openQuestions()
+  await go(doc.querySelector('.question[href="#oil"]'))
+  check(get('methodLink').hash==='#oilMethods' && !get('oil').hidden,'oil from questions')
+  await openQuestions()
+  await go(doc.querySelector('.question[href="#washer"]'))
   await go(doc.querySelector('nav a[href="#scenario"]'))
   check(get('scenario').getBoundingClientRect().width>0,'return to simulator')
 }
