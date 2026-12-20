@@ -264,10 +264,10 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
    <div><h2 id="title"></h2><p id="units"></p></div>
    <div class="tools"><div id="ranges" role="group" aria-label="Chart range"></div><button id="download">Export CSV</button></div>
   </div>
-  <svg id="plot" tabindex="0" role="img" aria-label="Monthly values. Use arrow keys to explore."></svg>
+  <svg id="plot" tabindex="0" role="slider" aria-labelledby="title" aria-describedby="units" aria-valuemin="0"></svg>
   <div class="row chartFoot">
    <code><a id="source" target="_blank" rel="noopener"></a> / <span id="seriesId"></span></code>
-   <output id="read" aria-live="polite"></output>
+   <output id="read" aria-live="off"></output>
    <span id="gap"></span>
   </div>
  </article>
@@ -393,7 +393,7 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
  <div class="intro">
   <div class="row"><small>Energy / US consumption</small><a href="#investigations">← Questions</a><a href="#washer">Washer tariffs →</a></div>
   <h1 id="oilTitle" tabindex="-1">Oil prices fell in 2014 and surged in early 2022</h1>
-  <p>Real US spending grew from June 2014 to January 2015 and from January to June 2022. These trends alone cannot tell us how much oil prices affected spending or inflation.</p>
+  <p>From June 2014 to January 2015, Brent crude fell 57.28% while real US consumer spending rose 2.36%. From January to June 2022, Brent rose 41.84% and spending rose 0.90%. These comparisons alone can’t tell us how much oil prices affected spending or inflation.</p>
  </div>
  <div class="row">
   <div role="group" aria-label="Historical period"><button data-base="2014-06">2014–15</button><button data-base="2022-01">2022</button></div>
@@ -412,8 +412,8 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
 </section>
 </main>
 <footer class="row"><span id="credit">Monthly indicators via FRED, Federal Reserve Bank of St. Louis</span><a href="#overview">Back to overview ↑</a></footer>
-<script src="data.js"></script><script src="app.js"></script><script src="labor.js"></script><script src="scenario.js"></script>
 <script src="investigations/monthly-chart.js"></script>
+<script src="data.js"></script><script src="app.js"></script><script src="labor.js"></script><script src="scenario.js"></script>
 <script src="investigations/washer/monthly.js"></script>
 <script src="investigations/washer/chart.js"></script>
 <script src="investigations/oil/monthly.js"></script>

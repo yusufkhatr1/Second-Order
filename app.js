@@ -126,13 +126,16 @@ function chart(){
   const guide='<path d="M'+pos+' 10V'+bottom+'" stroke="#8ba2a5" stroke-dasharray="3 4"/>'
   el('marker').innerHTML=guide+(v==null?'':'<circle fill="#91e1cc" cx="'+pos+'" cy="'+y(v)+'" r="5"/>')
   el('read').textContent=label(d)+' · '+fmt(v)
+  plot.setAttribute('aria-valuenow',cursor)
+  plot.setAttribute('aria-valuetext',el('read').textContent)
  }
  plot.onpointerdown=plot.onpointermove=e=>{
   const bounds=plot.getBoundingClientRect()
   const localX=(e.clientX-bounds.left)*w/bounds.width
   inspect(Math.round((localX-left)/(right-left)*(rows.length-1)))
  }
- plot.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();inspect(cursor+(e.key==='ArrowRight'?1:-1))}}
+ plot.setAttribute('aria-valuemax',rows.length-1)
+ monthlyChart.monthKeys(plot,()=>cursor,rows.length,inspect)
  inspect(cursor)
 }
 el('search').oninput=menu
@@ -166,7 +169,7 @@ function navigate() {
  el('washer').hidden=!washer
  el('oil').hidden=!oil
  const nav=document.querySelector('nav')
- const current=inBrief?'#investigations':hash || '#overview'
+ const current=inBrief && !hash.endsWith('Methods')?'#investigations':hash || '#overview'
  el('methodLink').href=oil?'#oilMethods':washer?'#washerMethods':'#methodology'
  for(const link of nav.querySelectorAll('a')){
   if(link.hash===current) link.setAttribute('aria-current',current==='#overview'?'page':'location')

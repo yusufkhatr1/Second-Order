@@ -1,20 +1,24 @@
-// Both investigations have one equally spaced point per calendar month.
+// The explorer and both investigations have one equally spaced point per calendar month.
 const monthlyChart = (() => {
   const monthLabel = month => new Date(month+'-01T12:00Z').toLocaleDateString('en-US',
     {month:'short',year:'numeric',timeZone:'UTC'})
+  function monthKeys(plot, current, length, select) {
+    plot.onkeydown = e => {
+      const i = current()
+      const moves = {ArrowRight:i+1,ArrowUp:i+1,ArrowLeft:i-1,ArrowDown:i-1,Home:0,End:length-1}
+      if(Object.hasOwn(moves,e.key)){
+        e.preventDefault()
+        select(Math.max(0,Math.min(length-1,moves[e.key])))
+      }
+    }
+  }
   function inspect(plot,left,right,data,selected,showMonth) {
     plot.onpointerdown = plot.onpointermove = e => {
       const offset = e.clientX-plot.getBoundingClientRect().left
       const i = Math.round((offset-left)/(right-left)*(data.length-1))
       if(i!==selected) showMonth(i)
     }
-    plot.onkeydown = e => {
-      const moves = {ArrowRight:selected+1,ArrowUp:selected+1,ArrowLeft:selected-1,ArrowDown:selected-1,Home:0,End:data.length-1}
-      if(Object.hasOwn(moves,e.key)){
-        e.preventDefault()
-        showMonth(moves[e.key])
-      }
-    }
+    monthKeys(plot,()=>selected,data.length,showMonth)
   }
   function pairLines(data,selected,x,y,start=0){
     let svg=''
@@ -33,6 +37,6 @@ const monthlyChart = (() => {
     }
     return svg
   }
-  return {monthLabel,inspect,pairLines}
+  return {monthLabel,monthKeys,inspect,pairLines}
 })()
 if (typeof module !== 'undefined') module.exports = monthlyChart
