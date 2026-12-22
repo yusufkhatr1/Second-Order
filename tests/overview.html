@@ -31,6 +31,27 @@ function checkCard(card,id,rate){
   check(card.querySelector('b').textContent===reading(latest,rate),id+' card value')
   check(card.querySelector('.meta').textContent===change+monthLabel(date),id+' card comparison '+date)
 }
+async function checkStudies(doc){
+  const win=doc.defaultView
+  const links=doc.querySelectorAll('.studies a')
+  check(Array.from(links,a=>a.hash).join(',')==='#washer,#housing,#oil','direct study links')
+  async function follow(link){
+    const changed=new Promise(resolve=>win.addEventListener('hashchange',resolve,{once:true}))
+    link.click()
+    await changed
+    await new Promise(resolve=>win.requestAnimationFrame(resolve))
+  }
+  const chartTop=doc.getElementById('explore').getBoundingClientRect().top
+  for(const link of links){
+    const box=link.getBoundingClientRect()
+    check(box.width>=44 && box.height>=44 && box.top>=0 &&
+      box.bottom<=Math.min(chartTop,win.innerHeight),'study target before chart '+link.hash)
+    await follow(link)
+    check(doc.activeElement===doc.querySelector(link.hash+'Title'),'study focus '+link.hash)
+    await follow(doc.querySelector('footer a[href="#overview"]'))
+    check(!doc.getElementById('dashboard').hidden && win.scrollY===0,'return to overview')
+  }
+}
 function exercise(doc){
   const get=id=>doc.getElementById(id)
   const search=query=>{
@@ -111,6 +132,7 @@ async function run(){
       const loaded=new Promise(resolve=>frame.onload=resolve)
       frame.src='../'+file
       await loaded
+      await checkStudies(frame.contentDocument)
       exercise(frame.contentDocument)
       report.textContent+='PASS\n'
     }

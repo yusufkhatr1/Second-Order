@@ -24,6 +24,10 @@ small{text-transform:uppercase;letter-spacing:.05em}
 h1,.sectionTitle{font:normal clamp(29px,3vw,45px)/1.15 Georgia,serif;letter-spacing:-.02em;margin:8px 0}
 p{color:var(--muted);line-height:1.55;margin:10px 0}
 .intro p{font-size:clamp(16px,1.35vw,21px);margin:0}
+.studies{display:flex;align-items:center;gap:10px;margin:16px 0}
+.studies strong{margin-right:6px}
+.studies a{display:grid;place-items:center;min-height:44px;padding:5px 16px;border:1px solid #405064;border-radius:6px;color:var(--blue);font-weight:600;text-align:center;text-wrap:balance}
+.studies a:hover{background:#222f40}
 .grid{display:grid;grid-template-columns:minmax(300px,28%) minmax(0,1fr);gap:18px}
 article,aside,.question{background:var(--panel);border-radius:9px;min-width:0}
 article{padding:20px 24px}
@@ -81,6 +85,9 @@ footer{padding:22px 0}
  nav{order:3;width:100%;justify-content:space-between;gap:0;font-size:14px}
  nav a{padding:12px 0 9px}
  .intro{margin:18px 0}
+ .studies{display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch;gap:7px}
+ .studies strong{grid-column:1/-1}
+ .studies a{font-size:clamp(13px,3.6vw,15px);padding:5px;line-height:1.25}
  #list{grid-template-columns:repeat(2,minmax(0,1fr))}
  #list button{padding:8px 10px;font-size:14px}
  #list b{font-size:19px}
@@ -282,6 +289,12 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
  <p id="context"></p>
  <p id="loadWarning">Chart unavailable until scripts load. Open the complete dashboard in a browser with JavaScript enabled.</p>
 </section>
+<div class="studies" role="group" aria-labelledby="studiesLabel">
+ <strong id="studiesLabel">Explore three historical investigations</strong>
+ <a href="#washer">Washer tariffs</a>
+ <a href="#housing">Migration and rent</a>
+ <a href="#oil">Oil and spending</a>
+</div>
 <div class="grid" id="explore">
  <aside aria-label="Indicators">
   <label class="searchBox">
