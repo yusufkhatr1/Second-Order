@@ -20,10 +20,16 @@ async function exercise(doc){
     await layout()
     check(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth,'page overflow')
   }
-  function values(month,a,b){
+  const headline = get('washerTitle').textContent
+  function values(month,a,b,reference='Jan 2018'){
     check(get('priceMonth').textContent===month && get('laundryChange').textContent===a &&
       get('otherChange').textContent===b,month+' readout')
-    check(plot.getAttribute('aria-valuetext').includes(month),'accessible month')
+    check(get('priceBaseLabel').textContent==='vs '+reference,'visible reference')
+    const reading=month+' compared with '+reference+', laundry equipment '+a+', other appliances '+b
+    check(get('priceStatus').getAttribute('role')==='status' && get('priceStatus').textContent===reading &&
+      plot.getAttribute('aria-valuetext')===reading,'accessible comparison '+month)
+    check(get('washerTitle').textContent===headline,'fixed historical headline')
+    check(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth,'readout overflow')
   }
   get('list').children[1].click()
   get('ranges').children[1].click()
@@ -51,13 +57,28 @@ async function exercise(doc){
   values('May 2018','+10.45%','+1.85%')
   get('nextPrice').click()
   const base = get('pricesBase')
-  base.value='2017-12'
-  base.dispatchEvent(new Event('change'))
-  values('Jun 2018','+18.29%','+2.87%')
-  base.value='2018-01'
-  base.dispatchEvent(new Event('change'))
-  plot.focus()
   const key = key=>plot.dispatchEvent(new KeyboardEvent('keydown',{key}))
+  const bounds = plot.getBoundingClientRect()
+  const inspect = (type,offset)=>plot.dispatchEvent(new PointerEvent(type,{pointerType:'touch',clientX:bounds.left+offset}))
+  for(const [date,label,steps,earlier,a,b] of [
+    ['2017-12','Dec 2017',6,'Nov 2017','−2.41%','+0.87%'],
+    ['2018-01','Jan 2018',5,'Dec 2017','−4.94%','−0.63%']
+  ]){
+    base.value=date
+    base.dispatchEvent(new Event('change'))
+    if(date==='2017-12') values('Jun 2018','+18.29%','+2.87%',label)
+    else values('Jun 2018','+12.45%','+2.22%',label)
+    plot.focus()
+    for(let i=0;i<steps;i++) key('ArrowLeft')
+    values(label,'0.00%','0.00%',label)
+    key('ArrowLeft')
+    values(earlier,a,b,label)
+    inspect('pointerdown',0)
+    if(date==='2017-12') values('Jan 2017','+9.17%','+1.80%',label)
+    else values('Jan 2017','+3.78%','+1.16%',label)
+    for(let i=0;i<17;i++) key('ArrowRight')
+    check(doc.activeElement===plot,'keyboard focus')
+  }
   key('Home')
   values('Jan 2017','+3.78%','+1.16%')
   check(get('prevPrice').disabled,'first month')
@@ -66,8 +87,6 @@ async function exercise(doc){
   key('ArrowRight')
   values('Aug 2018','+9.57%','+3.04%')
   check(get('nextPrice').disabled && doc.activeElement===plot,'last month focus')
-  const bounds = plot.getBoundingClientRect()
-  const inspect = (type,offset)=>plot.dispatchEvent(new PointerEvent(type,{pointerType:'touch',clientX:bounds.left+offset}))
   inspect('pointerdown',0)
   values('Jan 2017','+3.78%','+1.16%')
   inspect('pointermove',bounds.width)

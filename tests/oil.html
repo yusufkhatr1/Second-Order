@@ -21,6 +21,12 @@ async function exercise(doc){
   }
   await go(doc.querySelector('.question[href="#oil"]'))
   check(doc.activeElement===get('oilTitle'),'oil focus')
+  const intro=doc.querySelector('#oil .intro')
+  const comparison=intro.innerText
+  check(get('oilTitle').textContent.includes('consumer spending rose in both periods') &&
+    get('oilTitle').textContent.includes('oil prices moved in opposite directions'),'historical finding')
+  check(comparison.includes('June 2014 to January 2015') && comparison.includes('January to June 2022') &&
+    comparison.includes('every month') && comparison.includes('caused'),'periods and caveat')
   const charts=[...doc.querySelectorAll('#oil svg')]
   for(const button of doc.querySelectorAll('#oil [data-base]')){
     button.click()
@@ -45,6 +51,7 @@ async function exercise(doc){
         chart.dispatchEvent(new win.KeyboardEvent('keydown',{key,cancelable:true}))
         const index=key==='End'?(early?18:11):key==='Home'?0:1
         check(charts.every(c=>+c.getAttribute('aria-valuenow')===index),'linked '+key)
+        check(intro.innerText===comparison,'fixed comparison during month selection')
         const cells=table.querySelectorAll('tbody tr')[index].cells
         const spoken=chart.getAttribute('aria-valuetext')
         check(spoken.includes(units),'slider units')
@@ -55,6 +62,7 @@ async function exercise(doc){
       }
       chart.dispatchEvent(new win.PointerEvent('pointerdown',{pointerType:'touch',clientX:chart.getBoundingClientRect().left+40}))
       check(get('oilPrev').disabled && get('reading4').textContent==='100.00 (0.00%)','tap base')
+      check(intro.innerText===comparison,'fixed comparison after touch')
       check(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth,'table overflow')
     }
   }

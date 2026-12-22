@@ -147,7 +147,13 @@ el('download').onclick=()=>{
  a.click()
 }
 for(const link of document.querySelectorAll('#methodLink,a[href="#washerMethods"]')){
- link.onclick=()=>{el(link.hash.slice(1)).open=true}
+ link.onclick=event=>{
+  // Reopen and focus a collapsed section even when the hash hasn't changed.
+  if(link.hash===location.hash && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey){
+   event.preventDefault()
+   navigate()
+  }
+ }
 }
 overview()
 menu()
@@ -168,7 +174,8 @@ function navigate() {
  for(const id of views) el(id).hidden=id!==brief
  const nav=document.querySelector('nav')
  const current=brief && !hash.endsWith('Methods')?'#investigations':hash || '#overview'
- el('methodLink').href=brief?'#'+brief+'Methods':'#methodology'
+ const simulator=hash==='#scenario' || hash==='#scenarioMethods'
+ el('methodLink').href=brief?'#'+brief+'Methods':simulator?'#scenarioMethods':'#methodology'
  for(const link of nav.querySelectorAll('a')){
   if(link.hash===current) link.setAttribute('aria-current',current==='#overview'?'page':'location')
   else link.removeAttribute('aria-current')
@@ -178,10 +185,11 @@ function navigate() {
  el('credit').textContent=credits[brief] || 'Monthly indicators via FRED, Federal Reserve Bank of St. Louis'
  document.title=brief?titles[brief]+' | Second Order':'Second Order | US indicators'
  const target=el(hash.slice(1))
- if(target?.tagName==='DETAILS'){
-  target.open=true
-  target.querySelector('summary').focus({preventScroll:true})
-  target.scrollIntoView()
+ const details=target?.closest('details')
+ if(details){
+  details.open=true
+  details.querySelector('summary').focus({preventScroll:true})
+  details.scrollIntoView()
  } else if(switching){
   if(brief) el(brief+'Title').focus({preventScroll:true})
   else if(hash==='#investigations') target.focus({preventScroll:true})

@@ -30,14 +30,18 @@ else {
     selected = Math.max(0,Math.min(data.length-1,i))
     const {month,index} = data[selected]
     const date = monthLabel(month)
+    const reference = monthLabel(base.value)
     get('priceMonth').textContent = date
+    get('priceBaseLabel').textContent = 'vs '+reference
     get('laundryChange').textContent = change(index[0])
     get('otherChange').textContent = change(index[1])
     get('prevPrice').disabled = selected===0
     get('nextPrice').disabled = selected===data.length-1
     plot.setAttribute('aria-valuenow',selected)
-    plot.setAttribute('aria-valuetext',date+', laundry equipment '+change(index[0])+
-      ', other appliances '+change(index[1])+' relative to '+monthLabel(base.value))
+    const reading = date+' compared with '+reference+', laundry equipment '+change(index[0])+
+      ', other appliances '+change(index[1])
+    plot.setAttribute('aria-valuetext',reading)
+    get('priceStatus').textContent = reading
     draw()
   }
 

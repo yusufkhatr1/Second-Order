@@ -9,7 +9,7 @@ const report=document.getElementById('report')
 function check(ok,message) {
   if (!ok) throw Error(message)
 }
-function exercise(doc) {
+async function exercise(doc) {
   const get=id=>doc.getElementById(id)
   const chart=get('yearBars')
   function change(id,value) {
@@ -43,6 +43,40 @@ function exercise(doc) {
   }
   const defaults=[-50,-100,-150,-200,-250]
   verify(defaults,-50)
+  const win=doc.defaultView
+  async function navigate(action) {
+    const changed=new Promise(resolve=>win.addEventListener('hashchange',resolve,{once:true}))
+    action()
+    await changed
+  }
+  const method=get('methodLink')
+  const summary=get('scenarioMethods'), details=summary.closest('details')
+  check(details.open && doc.activeElement===summary,'direct simulator methods focus')
+  summary.click()
+  await navigate(()=>doc.querySelector('nav a[href="#scenario"]').click())
+  check(get('eligible').getAttribute('aria-describedby')==='eligibleHint' &&
+    get('eligibleHint').getBoundingClientRect().height>0,'eligible share explanation')
+  change('delta',-200)
+  change('eligible',75)
+  change('participation',60)
+  check(method.hash==='#scenarioMethods','simulator methodology')
+  await navigate(()=>method.click())
+  check(details.open && !get('methodology').open && doc.activeElement===summary &&
+    method.getAttribute('aria-current')==='location','simulator methods focus')
+  summary.click()
+  method.focus()
+  method.click()
+  check(details.open && doc.activeElement===summary,'reopen current methods')
+  await navigate(()=>win.history.back())
+  check(win.location.hash==='#scenario' && method.hash==='#scenarioMethods','back to simulator')
+  await navigate(()=>doc.querySelector('nav a[href="#explore"]').click())
+  check(method.hash==='#methodology','indicator methodology')
+  await navigate(()=>method.click())
+  check(get('methodology').open && doc.activeElement===get('methodology').querySelector('summary'),'indicator methods focus')
+  await navigate(()=>doc.querySelector('.question[href="#scenario"]').click())
+  check([get('delta'),get('eligible'),get('participation')].map(input=>input.value).join(',')==='-200,75,60','preserve inputs')
+  verify([-90,-180,-270,-360,-450],-90)
+  get('restore').click()
   change('delta',100)
   verify([50,100,150,200,250],50)
   change('delta',1)
@@ -79,9 +113,11 @@ async function run() {
       report.textContent+=file+' at '+width+'px … '
       frame.width=width
       const loaded=new Promise(resolve=>frame.onload=resolve)
-      frame.src='../'+file
+      // Force a fresh page load instead of a same-document hash change between widths.
+      frame.src='../'+file+'?width='+width+'#scenarioMethods'
       await loaded
-      exercise(frame.contentDocument)
+      await new Promise(resolve=>requestAnimationFrame(resolve))
+      await exercise(frame.contentDocument)
       report.textContent+='PASS\n'
     }
   }

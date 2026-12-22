@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>Overview checks</title>
 <pre id="report">Serve the project on localhost to run these checks.</pre>
-<iframe title="Overview under test" height="900"></iframe>
+<iframe title="Overview under test"></iframe>
 <script src="../data/data.js"></script>
 <script>
 const frame=document.querySelector('iframe')
@@ -41,11 +41,16 @@ async function checkStudies(doc){
     await changed
     await new Promise(resolve=>win.requestAnimationFrame(resolve))
   }
-  const chartTop=doc.getElementById('explore').getBoundingClientRect().top
+  const panelTop=doc.getElementById('explore').getBoundingClientRect().top
+  const plotTop=doc.getElementById('plot').getBoundingClientRect().top
+  const lastBottom=links[links.length-1].getBoundingClientRect().bottom
+  report.textContent+='last link bottom '+Math.round(lastBottom)+'px, plot top '+Math.round(plotTop)+'px … '
+  check(doc.documentElement.scrollWidth<=win.innerWidth,'overview overflow')
+  check(plotTop>=lastBottom,'chart overlaps studies')
   for(const link of links){
     const box=link.getBoundingClientRect()
     check(box.width>=44 && box.height>=44 && box.top>=0 &&
-      box.bottom<=Math.min(chartTop,win.innerHeight),'study target before chart '+link.hash)
+      box.left>=0 && box.right<=win.innerWidth && box.bottom<=Math.min(panelTop,win.innerHeight),'study target before chart '+link.hash)
     await follow(link)
     check(doc.activeElement===doc.querySelector(link.hash+'Title'),'study focus '+link.hash)
     await follow(doc.querySelector('footer a[href="#overview"]'))
@@ -126,9 +131,10 @@ function exercise(doc){
 async function run(){
   report.textContent=''
   for(const file of ['index.html','SecondOrder.html']){
-    for(const width of [1280,390,320]){
-      report.textContent+=file+' at '+width+'px … '
+    for(const [width,height] of [[1280,900],[390,844],[320,568]]){
+      report.textContent+=file+' at '+width+'×'+height+' … '
       frame.width=width
+      frame.height=height
       const loaded=new Promise(resolve=>frame.onload=resolve)
       frame.src='../'+file
       await loaded
