@@ -161,31 +161,31 @@ el('loadWarning').hidden=true
 // Keep dashboard controls and chart selection intact across view changes.
 function navigate() {
  const hash=location.hash
- const oil=hash==='#oil' || hash==='#oilMethods'
- const washer=hash==='#washer' || hash==='#washerMethods'
- const inBrief=oil || washer
- const switching=el(oil?'oil':washer?'washer':'dashboard').hidden
- el('dashboard').hidden=inBrief
- el('washer').hidden=!washer
- el('oil').hidden=!oil
+ const views=['oil','washer','housing']
+ const brief=views.find(id=>hash==='#'+id || hash==='#'+id+'Methods')
+ const switching=el(brief || 'dashboard').hidden
+ el('dashboard').hidden=!!brief
+ for(const id of views) el(id).hidden=id!==brief
  const nav=document.querySelector('nav')
- const current=inBrief && !hash.endsWith('Methods')?'#investigations':hash || '#overview'
- el('methodLink').href=oil?'#oilMethods':washer?'#washerMethods':'#methodology'
+ const current=brief && !hash.endsWith('Methods')?'#investigations':hash || '#overview'
+ el('methodLink').href=brief?'#'+brief+'Methods':'#methodology'
  for(const link of nav.querySelectorAll('a')){
   if(link.hash===current) link.setAttribute('aria-current',current==='#overview'?'page':'location')
   else link.removeAttribute('aria-current')
  }
- el('credit').textContent=washer?'Consumer Price Index · US Bureau of Labor Statistics':'Monthly indicators via FRED, Federal Reserve Bank of St. Louis'
- document.title=oil?'Oil and US consumption | Second Order':washer?'2018 washer tariffs | Second Order':'Second Order | US indicators'
+ const credits={washer:'Consumer Price Index · US Bureau of Labor Statistics',housing:'US Census Bureau · PEP, ACS and Building Permits Survey'}
+ const titles={washer:'2018 washer tariffs',oil:'Oil and US consumption',housing:'Migration and rent burden'}
+ el('credit').textContent=credits[brief] || 'Monthly indicators via FRED, Federal Reserve Bank of St. Louis'
+ document.title=brief?titles[brief]+' | Second Order':'Second Order | US indicators'
  const target=el(hash.slice(1))
  if(target?.tagName==='DETAILS'){
   target.open=true
   target.querySelector('summary').focus({preventScroll:true})
   target.scrollIntoView()
  } else if(switching){
-  if(inBrief) el(oil?'oilTitle':'washerTitle').focus({preventScroll:true})
+  if(brief) el(brief+'Title').focus({preventScroll:true})
   else if(hash==='#investigations') target.focus({preventScroll:true})
-  if(inBrief || !target) window.scrollTo(0,0)
+  if(brief || !target) window.scrollTo(0,0)
   else target.scrollIntoView()
  }
 }

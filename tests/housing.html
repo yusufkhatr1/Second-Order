@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Housing investigation checks</title>
+<pre id="report">Serve the project on localhost to run these checks.</pre>
+<iframe title="Housing comparison under test" height="844"></iframe>
+<script>
+const frame = document.querySelector('iframe')
+const report = document.getElementById('report')
+function check(ok,message){ if(!ok) throw Error(message) }
+
+async function exercise(doc){
+  const get = id=>doc.getElementById(id)
+  const win = doc.defaultView
+  const fits = ()=>check(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth,'overflow')
+  async function go(link){
+    const changed = new Promise(resolve=>win.addEventListener('hashchange',resolve,{once:true}))
+    link.click()
+    await changed
+    await new Promise(resolve=>win.requestAnimationFrame(resolve))
+    fits()
+  }
+  get('delta').value='-20'
+  get('delta').dispatchEvent(new Event('input',{bubbles:true}))
+  await go(doc.querySelector('.question[href="#housing"]'))
+  check(doc.activeElement===get('housingTitle') && get('dashboard').hidden,'housing focus')
+  check(get('countyYear').textContent==='2025','latest year')
+  const choices = get('countyYears').querySelectorAll('label')
+  check(choices.length===5,'five years')
+  for(const [i,label] of choices.entries()){
+    const year = String(2021+i)
+    check(label.offsetHeight>=44 && label.offsetWidth>=44,'touch target')
+    label.click()
+    check(label.firstChild.checked && get('countyYear').textContent===year,'year '+year)
+    check(get('countySummary').textContent.includes(['2.7','2.0','1.7','1.8','2.4'][i]+' percentage points'),'gap')
+    const rows = Array.from(get('countyRows').rows).filter(r=>r.cells.length===3)
+    check(rows.length===5,'measures')
+    const values = rows.map(r=>[r.cells[1].textContent,r.cells[2].textContent])
+    check(values[0][0].startsWith('+') && values[2][0].startsWith('−') && values[2][1].startsWith('+'),'signs')
+    check(rows[2].cells[1].querySelector('.loss') && !rows[2].cells[2].querySelector('.loss'),'bar direction')
+    if(year==='2024'){
+      const expected = [['+5.39','+9.30'],['−6.78','−0.45'],['−1.39','+8.85'],
+        ['33.9%± 0.5 pp','32.1%± 0.7 pp'],['9.17','18.96']]
+      check(JSON.stringify(values)===JSON.stringify(expected),'2024 readings')
+      check(get('countyMath').textContent.includes('36,380 × 1,000 ÷ 1,919,281'),'permit calculation')
+    }
+    fits()
+  }
+  await go(get('methodLink'))
+  check(get('housingMethods').open && doc.activeElement.tagName==='SUMMARY','source focus')
+  await go(doc.querySelector('#housing a[href="#investigations"]'))
+  check(doc.activeElement===get('investigations') && get('housing').hidden,'questions focus')
+  await go(doc.querySelector('.question[href="#scenario"]'))
+  check(get('delta').value==='-20' && !get('dashboard').hidden,'labor preserved')
+}
+async function run(){
+  report.textContent=''
+  for(const file of ['index.html','SecondOrder.html']){
+    for(const width of [1280,390,320]){
+      report.textContent+=file+' at '+width+'px … '
+      frame.width=width
+      const loaded=new Promise(resolve=>frame.onload=resolve)
+      frame.src='../'+file
+      await loaded
+      await new Promise(resolve=>frame.contentWindow.requestAnimationFrame(resolve))
+      await exercise(frame.contentDocument)
+      report.textContent+='PASS\n'
+    }
+  }
+  report.textContent+='All housing checks passed.'
+}
+if(location.protocol!=='file:')run().catch(error=>report.textContent+='FAIL '+error)
+</script>

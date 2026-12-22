@@ -8,7 +8,7 @@ Save `SecondOrder.html` and open it in a browser. The charts and data are includ
 
 ![Brent crude and US regular gasoline rose 41.84% and 48.69% from January to June 2022. Both ended December below January levels.](docs/energy.svg)
 
-## Three questions to explore
+## Four questions to explore
 
 ### What happened to appliance prices after the 2018 washer tariffs?
 
@@ -21,6 +21,12 @@ From January to June 2018, the US laundry equipment price index rose **12.45%**,
 From January to June 2022, Brent crude rose **41.84%** and inflation-adjusted US consumer spending rose **0.90%**. Spending also grew during the 2014–15 oil price collapse. Compare gasoline prices, headline and core inflation, and real spending month by month. The national totals can hide differences across households.
 
 [Compare the two episodes](investigations/oil/)
+
+### How did migration and rent burdens differ in two counties?
+
+From 2021 through 2025, San Diego County lost more residents to domestic migration than it gained from abroad each year. Maricopa County saw net migration gains. Select a year to compare median rent burdens, survey margins and housing permits. The comparison cannot establish how migration affected rents.
+
+[Explore the county sources and calculations](investigations/housing/)
 
 ### How much does the timing of immigration changes matter?
 
