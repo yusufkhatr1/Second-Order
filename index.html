@@ -122,6 +122,8 @@ footer{padding:22px 0}
 #scenario h2{margin-top:16px}
 #controls,.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px}
 #controls input{margin:7px 0 0;font-size:16px;min-width:0}
+#eligibleHint{font-size:14px;color:var(--muted);margin-top:-7px}
+@media(min-width:651px){#eligibleHint{grid-area:2 / 2 / auto / -1}}
 .totals{grid-template-columns:1fr 1fr}
 .totals div{background:#102c29;padding:16px;border-radius:8px;overflow-wrap:anywhere}
 .totals b{display:block;color:#9af3cd;font-size:clamp(20px,3vw,30px);margin-top:6px}
@@ -175,6 +177,8 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
 .stepper button:hover,#priceCSV:hover{background:#253649}
 .stepper button:disabled{opacity:.4;cursor:default}
 .stepper b{min-width:100px;text-align:center}
+#priceBaseLabel{display:block;color:var(--muted);font-size:13px;font-weight:400}
+#priceStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .priceKeys{gap:28px;font-size:14px}
 .priceKeys span::before{display:inline-block;content:"";width:22px;margin-right:8px;vertical-align:middle;border-top:3px solid var(--mint)}
 .priceKeys span+span::before{border-top:3px dashed var(--blue)}
@@ -221,6 +225,10 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
 }
 [hidden]{display:none!important}
 #oil{max-width:980px;margin:auto}
+#oil .intro{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
+#oilTitle{text-wrap:balance}
+#oil .intro strong{color:var(--mint)}
+#oil .intro .caution{font-size:14px;margin-top:8px}
 #oil article{margin:12px 0;padding:14px}
 #oil h2{margin:0;font-size:18px}
 #oil svg{display:block;width:100%;height:165px;touch-action:pan-y pinch-zoom;fill:var(--muted);font:11px sans-serif;cursor:crosshair}
@@ -339,7 +347,8 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
 <p>Compare the same change every year with a change in year one only. Enter a negative number for fewer net migrants relative to baseline.</p>
 <div id="controls">
 <label>Change in people<input type="number" id="delta" value="-100" step="1"></label>
-<label>Eligible share (%)<input type="number" id="eligible" value="80" min="0" max="100" step="any"></label>
+<label>Assumed eligible share (%)<input type="number" id="eligible" aria-describedby="eligibleHint" value="80" min="0" max="100" step="any"></label>
+<span id="eligibleHint">Assumed share of the net migration change counted in the labor force reference population, before applying participation.</span>
 <label>Participation among eligible (%)<input type="number" id="participation" value="62.5" min="0" max="100" step="any"></label>
 </div>
 <p id="scenarioError" role="alert">Scenario unavailable until scripts load. Open the complete dashboard in a browser.</p>
@@ -362,9 +371,10 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
 </div>
 <p id="calculation"></p>
 </div>
-<details><summary>How the comparison works</summary>
+<details><summary id="scenarioMethods">How the comparison works</summary>
 <p>Baseline means no change to the original migration path, so every difference starts at zero. Each year's change adds to the previous population difference. Multiply that total by the eligible share and then by participation. Only displayed results are rounded.</p>
-<p>The labor force includes people working or looking for work. These differences do not measure jobs created or lost. The example percentages are assumptions, independent of the historical indicators above.</p>
+<p>The reference population follows the <a href="https://www.bls.gov/cps/definitions.htm">BLS CPS definition</a> and includes people age 16 or older in the civilian, noninstitutional population. The participation rate is the share of that population employed or unemployed.</p>
+<p>The example assumes 80% of the net change falls in this population and 62.5% of that group participates. Both shares are illustrative. The results count people in the labor force, not jobs created or lost.</p>
 <p>Each group stays in the population with fixed rates. Aging, later departures, mortality and changes in wages or hiring can alter real outcomes. Age 16 or older alone does not establish civilian noninstitutional status. This scenario is not a forecast.</p>
 </details>
 </article>
@@ -388,10 +398,11 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
    <div class="priceReadout">
     <div class="stepper">
      <button id="prevPrice" aria-label="Previous month">‹</button>
-     <b id="priceMonth"></b>
+     <b><span id="priceMonth"></span><span id="priceBaseLabel"></span></b>
      <button id="nextPrice" aria-label="Next month">›</button>
     </div>
-    <div class="priceKeys" aria-live="polite" aria-atomic="true">
+    <div id="priceStatus" role="status" aria-atomic="true"></div>
+    <div class="priceKeys">
      <span>Laundry equipment <b id="laundryChange"></b></span>
      <span>Other appliances <b id="otherChange"></b></span>
     </div>
@@ -438,8 +449,10 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
 <section id="oil" aria-labelledby="oilTitle" hidden>
  <div class="intro">
   <div class="row"><small>Energy / US consumption</small><a href="#investigations">← Questions</a><a href="#washer">Washer tariffs →</a></div>
-  <h1 id="oilTitle" tabindex="-1">Oil prices fell in 2014 and surged in early 2022</h1>
-  <p>From June 2014 to January 2015, Brent crude fell 57.28% while real US consumer spending rose 2.36%. From January to June 2022, Brent rose 41.84% and spending rose 0.90%. These comparisons alone can’t tell us how much oil prices affected spending or inflation.</p>
+  <h1 id="oilTitle" tabindex="-1">Real US consumer spending rose in both periods as oil prices moved in opposite directions</h1>
+  <p><strong>June 2014 to January 2015</strong> · Brent crude fell 57.28% and real spending rose 2.36%.<br>
+   <strong>January to June 2022</strong> · Brent crude rose 41.84% and real spending rose 0.90%.</p>
+  <p class="caution">These changes compare the first and last months of each period. They don’t show that spending rose every month or that oil prices caused the changes.</p>
  </div>
  <div class="row">
   <div role="group" aria-label="Historical period"><button data-base="2014-06">2014–15</button><button data-base="2022-01">2022</button></div>
