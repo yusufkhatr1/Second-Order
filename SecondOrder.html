@@ -58,7 +58,7 @@ h2{font-size:clamp(20px,1.7vw,28px);line-height:1.25;margin:0}
 output{color:var(--mint)}
 .investigations{margin:24px 0 16px}
 .sectionTitle{font-size:clamp(24px,2vw,32px);margin-bottom:14px}
-.questions{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.questions{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .question{padding:16px 20px;color:inherit}
 .question b{display:block;font-size:clamp(16px,1.4vw,22px);line-height:1.35;margin-top:9px;text-wrap:balance}
 .question small{color:var(--gold)}
@@ -68,6 +68,7 @@ a.question::before{content:"→";float:right;font-size:22px;line-height:1;color:
 #methodology p{max-width:94ch}
 footer{padding:22px 0}
 @media(max-width:1000px){
+ .questions{grid-template-columns:repeat(2,1fr)}
  .bar>small{display:none}
  #history{padding:16px}
  .grid{gap:12px}
@@ -227,6 +228,37 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
 #oil table{min-width:0;table-layout:fixed;font-size:13px}
 #oil th,#oil td{padding:6px 2px;white-space:normal;overflow-wrap:anywhere}
 #oil summary{padding:10px 0}
+#housing{max-width:960px;margin:auto;scroll-margin-top:130px}
+#housingTitle{text-wrap:balance}
+#housing .intro p{font-size:clamp(15px,1.25vw,18px)}
+#countyYears{display:flex;background:var(--navy);border-radius:7px;padding:3px}
+#countyYears label{position:relative;flex:1;text-align:center;line-height:44px;min-width:54px;cursor:pointer}
+#countyYears input{position:absolute;inset:0;margin:0;height:100%;opacity:0;cursor:pointer}
+#countyYears label:has(:checked){background:var(--mint);color:var(--navy);font-weight:bold;border-radius:5px}
+#countyYears label:has(:focus-visible){outline:2px solid white;outline-offset:1px}
+#countyTable{table-layout:fixed;margin:10px 0}
+#countyTable th,#countyTable td{padding:9px 6px}
+#countyTable thead th{font-size:1.1em;text-wrap:balance}
+#countyTable thead th:first-child{color:var(--mint)}
+#countyTable th[colspan]{color:var(--muted);font-weight:400;background:var(--navy)}
+#countyTable td{font-size:1.15em;font-weight:bold}
+#countyTable td span{display:block;color:var(--muted);font-weight:400;font-size:.86em}
+.flow{position:relative;display:block;height:7px;background:var(--navy);margin:6px 0 2px}
+.flow:before{content:"";position:absolute;left:50%;top:-3px;height:13px;border-left:1px solid var(--muted)}
+.flow i{position:absolute;height:100%;background:var(--mint);left:50%}
+.flow .loss{background:var(--gold);left:auto;right:50%}
+#housing article p{font-size:14px;margin:8px 0 0}
+#housing #countySummary{font-size:16px;color:var(--mint)}
+#countyMath p{color:inherit}
+@media(max-width:650px){
+ #countyYears{width:100%}
+ #countyYears label{min-width:0;font-size:14px}
+ #countyTable th,#countyTable td{padding:8px 2px}
+ #countyTable th[colspan]{padding:7px}
+ #countyTable th:first-child:not([colspan]){width:35%}
+ #countyTable td span{font-size:12px}
+ #housingTitle{font-size:24px}
+}
 </style>
 <body id="overview">
 <header>
@@ -276,6 +308,7 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
  <h2 id="investigations" tabindex="-1" class="sectionTitle">Questions to explore</h2>
  <div class="questions">
   <a class="question" href="#washer"><small>Trade &nbsp; / &nbsp; Investigation</small><b>What happened to appliance prices after the 2018 washer tariffs?</b></a>
+  <a class="question" href="#housing"><small>Housing &nbsp; / &nbsp; Investigation</small><b>How did migration and rent burdens differ in San Diego and Maricopa?</b></a>
   <a class="question" href="#scenario"><small>Labor &nbsp; / &nbsp; Simulator</small><b>How could net immigration change the size of the labor force?</b></a>
   <a class="question" href="#oil"><small>Energy &nbsp; / &nbsp; Investigation</small><b>How did inflation and spending move as oil prices changed?</b></a>
  </div>
@@ -408,6 +441,39 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
   <p>BLS unadjusted US city average CPI-U (1982–84 = 100), <a href="https://fred.stlouisfed.org/data/CPIAUCNS">all items</a> and <a href="https://fred.stlouisfed.org/data/CPILFENS">excluding food and energy</a>. Each inflation rate compares with the same month one year earlier.</p>
   <p>BEA real personal consumption expenditures, <a href="https://fred.stlouisfed.org/data/PCEC96">total</a> and <a href="https://fred.stlouisfed.org/data/DPCCRX1M020SBEA">excluding food and energy</a>, in billions of chained 2017 dollars at seasonally adjusted annual rates.</p>
   <a id="oilDownload" download="oil-comparison.csv">Download both periods with raw values and indexes</a>
+ </details>
+</section>
+<section id="housing" aria-labelledby="housingTitle" hidden>
+ <div class="intro">
+  <div class="row"><small>Housing / 2021–2025</small><a href="#investigations">← Questions</a></div>
+  <h1 id="housingTitle" tabindex="-1">San Diego had a higher rent burden and lost residents to migration</h1>
+  <p>In each of the five years, San Diego County’s net losses to other parts of the US exceeded its gains from abroad. Maricopa County had a net gain each year.</p>
+ </div>
+ <article>
+  <div class="row">
+   <h2>Compare counties</h2>
+   <div id="countyYears" role="radiogroup" aria-label="Comparison year">
+    <label><input type="radio" name="countyYear" value="2021">2021</label>
+    <label><input type="radio" name="countyYear" value="2022">2022</label>
+    <label><input type="radio" name="countyYear" value="2023">2023</label>
+    <label><input type="radio" name="countyYear" value="2024">2024</label>
+    <label><input type="radio" name="countyYear" value="2025" checked>2025</label>
+   </div>
+  </div>
+  <table id="countyTable" aria-label="Migration, median rent burden and housing permits">
+   <thead><tr><th scope="col" id="countyYear"></th><th scope="col">San Diego County, CA</th><th scope="col">Maricopa County, AZ</th></tr></thead>
+   <tbody id="countyRows"></tbody>
+  </table>
+  <p id="countySummary" role="status"></p>
+  <p>Rent burden measures the share of household income spent on gross rent. ± shows the 90% margin of error in percentage points (pp). A permit does not guarantee a completed home.</p>
+ </article>
+ <p>Housing costs can influence where people move. Differences in renter incomes and existing housing can also shape the gap. These two counties can’t tell us how immigration affected rents.</p>
+ <details id="housingMethods">
+  <summary>Source counts, calculations and definitions</summary>
+  <div id="countyMath"></div>
+  <p><b>Migration.</b> The <a href="https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv">Census population estimates, Vintage 2025</a> measure net moves across US borders and within the US over the year ending July 1. Each rate uses the previous July’s population. We add the counts before rounding. Births and deaths are excluded.</p>
+  <p><b>Rent burden.</b> The <a href="https://www.census.gov/programs-surveys/acs/data/summary-file.html">American Community Survey, one-year table B25071</a> reports the median of individual households’ gross rent as a percentage of income. It covers cash renters with calculable ratios. Gross rent includes applicable utilities and fuel. The margins cover sampling error.</p>
+  <p><b>Permits.</b> The Census Building Permits Survey counts privately owned units authorized during the calendar year in <a href="https://fred.stlouisfed.org/series/BPPRIV006073">San Diego</a> and <a href="https://fred.stlouisfed.org/series/BPPRIV004013">Maricopa</a>. Rates use <a href="https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-housing-units.html">all housing units the previous July, Vintage 2025</a>, including owner-occupied homes.</p>
  </details>
 </section>
 </main>
@@ -619,31 +685,31 @@ el('loadWarning').hidden=true
 // Keep dashboard controls and chart selection intact across view changes.
 function navigate() {
  const hash=location.hash
- const oil=hash==='#oil' || hash==='#oilMethods'
- const washer=hash==='#washer' || hash==='#washerMethods'
- const inBrief=oil || washer
- const switching=el(oil?'oil':washer?'washer':'dashboard').hidden
- el('dashboard').hidden=inBrief
- el('washer').hidden=!washer
- el('oil').hidden=!oil
+ const views=['oil','washer','housing']
+ const brief=views.find(id=>hash==='#'+id || hash==='#'+id+'Methods')
+ const switching=el(brief || 'dashboard').hidden
+ el('dashboard').hidden=!!brief
+ for(const id of views) el(id).hidden=id!==brief
  const nav=document.querySelector('nav')
- const current=inBrief && !hash.endsWith('Methods')?'#investigations':hash || '#overview'
- el('methodLink').href=oil?'#oilMethods':washer?'#washerMethods':'#methodology'
+ const current=brief && !hash.endsWith('Methods')?'#investigations':hash || '#overview'
+ el('methodLink').href=brief?'#'+brief+'Methods':'#methodology'
  for(const link of nav.querySelectorAll('a')){
   if(link.hash===current) link.setAttribute('aria-current',current==='#overview'?'page':'location')
   else link.removeAttribute('aria-current')
  }
- el('credit').textContent=washer?'Consumer Price Index · US Bureau of Labor Statistics':'Monthly indicators via FRED, Federal Reserve Bank of St. Louis'
- document.title=oil?'Oil and US consumption | Second Order':washer?'2018 washer tariffs | Second Order':'Second Order | US indicators'
+ const credits={washer:'Consumer Price Index · US Bureau of Labor Statistics',housing:'US Census Bureau · PEP, ACS and Building Permits Survey'}
+ const titles={washer:'2018 washer tariffs',oil:'Oil and US consumption',housing:'Migration and rent burden'}
+ el('credit').textContent=credits[brief] || 'Monthly indicators via FRED, Federal Reserve Bank of St. Louis'
+ document.title=brief?titles[brief]+' | Second Order':'Second Order | US indicators'
  const target=el(hash.slice(1))
  if(target?.tagName==='DETAILS'){
   target.open=true
   target.querySelector('summary').focus({preventScroll:true})
   target.scrollIntoView()
  } else if(switching){
-  if(inBrief) el(oil?'oilTitle':'washerTitle').focus({preventScroll:true})
+  if(brief) el(brief+'Title').focus({preventScroll:true})
   else if(hash==='#investigations') target.focus({preventScroll:true})
-  if(inBrief || !target) window.scrollTo(0,0)
+  if(brief || !target) window.scrollTo(0,0)
   else target.scrollIntoView()
  }
 }
@@ -999,5 +1065,192 @@ else {
   get('oilDownload').href='data:text/csv;charset=utf-8,'+encodeURIComponent(oilCSV)
   choose('2014-06')
 }
+</script>
+<script>// Generated by node scripts/build.js
+const countyPanel = {
+  "06073-2021": {
+    "population": 3301110,
+    "international": 2717,
+    "domestic": -40718,
+    "net": -38001,
+    "burden": 33.9,
+    "margin": 0.7,
+    "stock": 1230332,
+    "units": 10048,
+    "internationalRate": 0.823056487060413,
+    "domesticRate": -12.334638954775818,
+    "netRate": -11.511582467715405,
+    "permitRate": 8.166901291683871
+  },
+  "06073-2022": {
+    "population": 3272601,
+    "international": 13358,
+    "domestic": -16848,
+    "net": -3490,
+    "burden": 34.1,
+    "margin": 0.8,
+    "stock": 1239349,
+    "units": 9346,
+    "internationalRate": 4.081768599349569,
+    "domesticRate": -5.148198634663988,
+    "netRate": -1.066430035314418,
+    "permitRate": 7.541055828503513
+  },
+  "06073-2023": {
+    "population": 3279089,
+    "international": 17945,
+    "domestic": -29397,
+    "net": -11452,
+    "burden": 34.4,
+    "margin": 0.6,
+    "stock": 1250470,
+    "units": 11469,
+    "internationalRate": 5.472556554579641,
+    "domesticRate": -8.964989971299955,
+    "netRate": -3.492433416720315,
+    "permitRate": 9.17175142146553
+  },
+  "06073-2024": {
+    "population": 3279736,
+    "international": 17665,
+    "domestic": -22231,
+    "net": -4566,
+    "burden": 33.9,
+    "margin": 0.5,
+    "stock": 1261521,
+    "units": 11572,
+    "internationalRate": 5.386104247415036,
+    "domesticRate": -6.77828947207946,
+    "netRate": -1.3921852246644242,
+    "permitRate": 9.173053797756834
+  },
+  "06073-2025": {
+    "population": 3287542,
+    "international": 6132,
+    "domestic": -23876,
+    "net": -17744,
+    "burden": 35.1,
+    "margin": 0.9,
+    "stock": 1273680,
+    "units": 11707,
+    "internationalRate": 1.8652233188199572,
+    "domesticRate": -7.262568812809083,
+    "netRate": -5.3973454939891266,
+    "permitRate": 9.191476666038566
+  },
+  "04013-2021": {
+    "population": 4445025,
+    "international": 5515,
+    "domestic": 43570,
+    "net": 49085,
+    "burden": 31.2,
+    "margin": 0.6,
+    "stock": 1819557,
+    "units": 42123,
+    "internationalRate": 1.2407129318732741,
+    "domesticRate": 9.801969617718685,
+    "netRate": 11.042682549591959,
+    "permitRate": 23.15014039131503
+  },
+  "04013-2022": {
+    "population": 4500059,
+    "international": 19134,
+    "domestic": 32346,
+    "net": 51480,
+    "burden": 32.1,
+    "margin": 0.7,
+    "stock": 1850766,
+    "units": 40104,
+    "internationalRate": 4.25194425228647,
+    "domesticRate": 7.187905758568943,
+    "netRate": 11.439850010855412,
+    "permitRate": 21.668865756124763
+  },
+  "04013-2023": {
+    "population": 4559561,
+    "international": 28220,
+    "domestic": 2183,
+    "net": 30403,
+    "burden": 32.7,
+    "margin": 0.7,
+    "stock": 1882653,
+    "units": 38292,
+    "internationalRate": 6.189192336718381,
+    "domesticRate": 0.4787741626880307,
+    "netRate": 6.667966499406412,
+    "permitRate": 20.33938277526448
+  },
+  "04013-2024": {
+    "population": 4601077,
+    "international": 42778,
+    "domestic": -2049,
+    "net": 40729,
+    "burden": 32.1,
+    "margin": 0.7,
+    "stock": 1919281,
+    "units": 36380,
+    "internationalRate": 9.29738841579917,
+    "domesticRate": -0.44533051718108607,
+    "netRate": 8.852057898618085,
+    "permitRate": 18.95501492485988
+  },
+  "04013-2025": {
+    "population": 4654147,
+    "international": 22132,
+    "domestic": 941,
+    "net": 23073,
+    "burden": 32.7,
+    "margin": 0.8,
+    "stock": 1958644,
+    "units": 31651,
+    "internationalRate": 4.755328957164439,
+    "domesticRate": 0.2021852769154047,
+    "netRate": 4.957514234079843,
+    "permitRate": 16.159649226709906
+  }
+}
+</script>
+<script>;(() => {
+  const get = id => document.getElementById(id)
+  const count = n => n.toLocaleString('en-US').replace('-','−')
+  const signed = n => (n > 0 ? '+' : '') + n.toFixed(2).replace('-','−')
+  const measures = [
+    ['International','internationalRate'], ['Domestic','domesticRate'], ['Combined','netRate']
+  ]
+  // One symmetric scale for both counties and every year.
+  const limit = Math.ceil(Math.max(...Object.values(countyPanel).flatMap(row =>
+    measures.map(([,key]) => Math.abs(row[key])))))
+
+  function flow(rate) {
+    return signed(rate) + '<span class="flow" aria-hidden="true"><i class="' +
+      (rate < 0 ? 'loss' : '') + '" style="width:' + 50*Math.abs(rate)/limit + '%"></i></span>'
+  }
+
+  function render() {
+    const year = Number(get('countyYears').querySelector(':checked').value)
+    const sd = countyPanel['06073-'+year]
+    const az = countyPanel['04013-'+year]
+    const row = (label,format) =>
+      '<tr><th scope="row">'+label+'</th><td>'+format(sd)+'</td><td>'+format(az)+'</td></tr>'
+    const group = text => '<tr><th colspan="3">'+text+'</th></tr>'
+    get('countyYear').textContent = year
+    get('countyRows').innerHTML =
+      group('Net migration per 1,000 residents · Year ending July 1, '+year) +
+      measures.map(([label,key]) => row(label, c => flow(c[key]))).join('') +
+      group('Rent and housing permits · Calendar year '+year) +
+      row('Median rent burden', c => c.burden.toFixed(1)+'%<span>± '+c.margin.toFixed(1)+' pp</span>') +
+      row('Units authorized per 1,000 homes', c => c.permitRate.toFixed(2))
+    get('countySummary').textContent = 'In '+year+', San Diego’s median rent burden was '+
+      (sd.burden-az.burden).toFixed(1)+' percentage points higher. Maricopa authorized more units per 1,000 existing homes.'
+    get('countyMath').innerHTML = [sd,az].map((c,i) =>
+      '<p><b>'+(i ? 'Maricopa' : 'San Diego')+' County · '+year+'</b><br>'+
+      'International ('+count(c.international)+') + domestic ('+count(c.domestic)+') = '+count(c.net)+' people<br>'+
+      'Combined rate = '+count(c.net)+' × 1,000 ÷ '+count(c.population)+' residents = '+signed(c.netRate)+'<br>'+
+      'Permit rate = '+count(c.units)+' × 1,000 ÷ '+count(c.stock)+' housing units = '+c.permitRate.toFixed(2)+'</p>'
+    ).join('')
+  }
+  get('countyYears').onchange = render
+  render()
+})()
 </script>
 </body></html>

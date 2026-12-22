@@ -58,7 +58,7 @@ h2{font-size:clamp(20px,1.7vw,28px);line-height:1.25;margin:0}
 output{color:var(--mint)}
 .investigations{margin:24px 0 16px}
 .sectionTitle{font-size:clamp(24px,2vw,32px);margin-bottom:14px}
-.questions{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.questions{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .question{padding:16px 20px;color:inherit}
 .question b{display:block;font-size:clamp(16px,1.4vw,22px);line-height:1.35;margin-top:9px;text-wrap:balance}
 .question small{color:var(--gold)}
@@ -68,6 +68,7 @@ a.question::before{content:"→";float:right;font-size:22px;line-height:1;color:
 #methodology p{max-width:94ch}
 footer{padding:22px 0}
 @media(max-width:1000px){
+ .questions{grid-template-columns:repeat(2,1fr)}
  .bar>small{display:none}
  #history{padding:16px}
  .grid{gap:12px}
@@ -227,6 +228,37 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
 #oil table{min-width:0;table-layout:fixed;font-size:13px}
 #oil th,#oil td{padding:6px 2px;white-space:normal;overflow-wrap:anywhere}
 #oil summary{padding:10px 0}
+#housing{max-width:960px;margin:auto;scroll-margin-top:130px}
+#housingTitle{text-wrap:balance}
+#housing .intro p{font-size:clamp(15px,1.25vw,18px)}
+#countyYears{display:flex;background:var(--navy);border-radius:7px;padding:3px}
+#countyYears label{position:relative;flex:1;text-align:center;line-height:44px;min-width:54px;cursor:pointer}
+#countyYears input{position:absolute;inset:0;margin:0;height:100%;opacity:0;cursor:pointer}
+#countyYears label:has(:checked){background:var(--mint);color:var(--navy);font-weight:bold;border-radius:5px}
+#countyYears label:has(:focus-visible){outline:2px solid white;outline-offset:1px}
+#countyTable{table-layout:fixed;margin:10px 0}
+#countyTable th,#countyTable td{padding:9px 6px}
+#countyTable thead th{font-size:1.1em;text-wrap:balance}
+#countyTable thead th:first-child{color:var(--mint)}
+#countyTable th[colspan]{color:var(--muted);font-weight:400;background:var(--navy)}
+#countyTable td{font-size:1.15em;font-weight:bold}
+#countyTable td span{display:block;color:var(--muted);font-weight:400;font-size:.86em}
+.flow{position:relative;display:block;height:7px;background:var(--navy);margin:6px 0 2px}
+.flow:before{content:"";position:absolute;left:50%;top:-3px;height:13px;border-left:1px solid var(--muted)}
+.flow i{position:absolute;height:100%;background:var(--mint);left:50%}
+.flow .loss{background:var(--gold);left:auto;right:50%}
+#housing article p{font-size:14px;margin:8px 0 0}
+#housing #countySummary{font-size:16px;color:var(--mint)}
+#countyMath p{color:inherit}
+@media(max-width:650px){
+ #countyYears{width:100%}
+ #countyYears label{min-width:0;font-size:14px}
+ #countyTable th,#countyTable td{padding:8px 2px}
+ #countyTable th[colspan]{padding:7px}
+ #countyTable th:first-child:not([colspan]){width:35%}
+ #countyTable td span{font-size:12px}
+ #housingTitle{font-size:24px}
+}
 </style>
 <body id="overview">
 <header>
@@ -276,6 +308,7 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
  <h2 id="investigations" tabindex="-1" class="sectionTitle">Questions to explore</h2>
  <div class="questions">
   <a class="question" href="#washer"><small>Trade &nbsp; / &nbsp; Investigation</small><b>What happened to appliance prices after the 2018 washer tariffs?</b></a>
+  <a class="question" href="#housing"><small>Housing &nbsp; / &nbsp; Investigation</small><b>How did migration and rent burdens differ in San Diego and Maricopa?</b></a>
   <a class="question" href="#scenario"><small>Labor &nbsp; / &nbsp; Simulator</small><b>How could net immigration change the size of the labor force?</b></a>
   <a class="question" href="#oil"><small>Energy &nbsp; / &nbsp; Investigation</small><b>How did inflation and spending move as oil prices changed?</b></a>
  </div>
@@ -410,6 +443,39 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
   <a id="oilDownload" download="oil-comparison.csv">Download both periods with raw values and indexes</a>
  </details>
 </section>
+<section id="housing" aria-labelledby="housingTitle" hidden>
+ <div class="intro">
+  <div class="row"><small>Housing / 2021–2025</small><a href="#investigations">← Questions</a></div>
+  <h1 id="housingTitle" tabindex="-1">San Diego had a higher rent burden and lost residents to migration</h1>
+  <p>In each of the five years, San Diego County’s net losses to other parts of the US exceeded its gains from abroad. Maricopa County had a net gain each year.</p>
+ </div>
+ <article>
+  <div class="row">
+   <h2>Compare counties</h2>
+   <div id="countyYears" role="radiogroup" aria-label="Comparison year">
+    <label><input type="radio" name="countyYear" value="2021">2021</label>
+    <label><input type="radio" name="countyYear" value="2022">2022</label>
+    <label><input type="radio" name="countyYear" value="2023">2023</label>
+    <label><input type="radio" name="countyYear" value="2024">2024</label>
+    <label><input type="radio" name="countyYear" value="2025" checked>2025</label>
+   </div>
+  </div>
+  <table id="countyTable" aria-label="Migration, median rent burden and housing permits">
+   <thead><tr><th scope="col" id="countyYear"></th><th scope="col">San Diego County, CA</th><th scope="col">Maricopa County, AZ</th></tr></thead>
+   <tbody id="countyRows"></tbody>
+  </table>
+  <p id="countySummary" role="status"></p>
+  <p>Rent burden measures the share of household income spent on gross rent. ± shows the 90% margin of error in percentage points (pp). A permit does not guarantee a completed home.</p>
+ </article>
+ <p>Housing costs can influence where people move. Differences in renter incomes and existing housing can also shape the gap. These two counties can’t tell us how immigration affected rents.</p>
+ <details id="housingMethods">
+  <summary>Source counts, calculations and definitions</summary>
+  <div id="countyMath"></div>
+  <p><b>Migration.</b> The <a href="https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv">Census population estimates, Vintage 2025</a> measure net moves across US borders and within the US over the year ending July 1. Each rate uses the previous July’s population. We add the counts before rounding. Births and deaths are excluded.</p>
+  <p><b>Rent burden.</b> The <a href="https://www.census.gov/programs-surveys/acs/data/summary-file.html">American Community Survey, one-year table B25071</a> reports the median of individual households’ gross rent as a percentage of income. It covers cash renters with calculable ratios. Gross rent includes applicable utilities and fuel. The margins cover sampling error.</p>
+  <p><b>Permits.</b> The Census Building Permits Survey counts privately owned units authorized during the calendar year in <a href="https://fred.stlouisfed.org/series/BPPRIV006073">San Diego</a> and <a href="https://fred.stlouisfed.org/series/BPPRIV004013">Maricopa</a>. Rates use <a href="https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-housing-units.html">all housing units the previous July, Vintage 2025</a>, including owner-occupied homes.</p>
+ </details>
+</section>
 </main>
 <footer class="row"><span id="credit">Monthly indicators via FRED, Federal Reserve Bank of St. Louis</span><a href="#overview">Back to overview ↑</a></footer>
 <script src="investigations/monthly-chart.js"></script>
@@ -418,4 +484,6 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
 <script src="investigations/washer/chart.js"></script>
 <script src="investigations/oil/monthly.js"></script>
 <script src="investigations/oil/chart.js"></script>
+<script src="investigations/housing/annual.js"></script>
+<script src="investigations/housing/view.js"></script>
 </body></html>

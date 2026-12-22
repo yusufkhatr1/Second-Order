@@ -27,10 +27,11 @@ The inputs are illustrative. The model holds both shares constant and assumes ea
 
 ## Historical investigations
 
+- [Migration and rent burden](../investigations/housing/README.md) covers the two county extracts, reporting periods and rates.
 - [Oil, inflation and spending](../investigations/oil/README.md) documents the EIA, BLS and BEA monthly series, episode dates, index bases and year-over-year CPI calculations.
 - [Washer tariffs](../investigations/washer/README.md) documents the BLS price categories, policy dates and sensitivity to the starting month.
 
-Each investigation keeps its source extract, transformation code and derived values together. The build checks both CSVs against the saved inputs before generating the chart data, README figure and standalone dashboard.
+Each investigation keeps its source extract, transformation code and derived values together. The build checks the oil and washer CSVs against their saved inputs and joins the county extracts before generating the chart data, README figure and standalone dashboard.
 
 ## Verification
 
@@ -50,6 +51,7 @@ For browser tests, run `python3 -m http.server 8000 --bind 127.0.0.1` and open t
 | [Simulator](http://127.0.0.1:8000/tests/timing.html) | Annual differences, rounding, year selection, invalid inputs and reset |
 | [Washer tariffs](http://127.0.0.1:8000/tests/washer.html) | Navigation, baseline selection and exports |
 | [Oil](http://127.0.0.1:8000/tests/oil.html) | Linked charts, keyboard and synthetic touch inputs, tables and downloads |
+| [Housing](http://127.0.0.1:8000/tests/housing.html) | Year controls, migration rates, rent burden, margins, permits and navigation |
 
 Check touch scrolling on a physical device and spoken values with a screen reader separately.
 
@@ -57,4 +59,4 @@ Check touch scrolling on a physical device and spoken values with a screen reade
 
 Run `ruby scripts/refresh.rb` with network access and Node.js on PATH. It requests the four FRED graph CSVs, rejects malformed or shorter histories and validates the full candidate before replacing the saved file. Calendar months must be consecutive, with explicit nulls for gaps and a numeric last observation. Values must be finite and nonnegative. Rates cannot exceed 100%.
 
-Review the changes in `data/data.js` for revisions and freshness. Run `node scripts/build.js` and then `node scripts/check.js --require-ruby`. The refresh leaves both historical investigation extracts unchanged.
+Review the changes in `data/data.js` for revisions and freshness. Run `node scripts/build.js` and then `node scripts/check.js --require-ruby`. The refresh leaves the historical investigation extracts unchanged.
