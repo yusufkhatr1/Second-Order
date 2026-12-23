@@ -11,10 +11,11 @@ const fmt=(v,key=id)=>v==null?'Missing':isRate(key)?v.toFixed(1)+'%':(v/1000).to
 const label=(d,month='short')=>new Date(d+'-01T12:00Z').toLocaleDateString('en-US',{month,year:'numeric',timeZone:'UTC'})
 
 // Match calendar months even when the series have different release dates.
+const yearAgo=date=>(Number(date.slice(0,4))-1)+date.slice(4)
+const weightUpdate='2026-01'
 function endpoints(key,date){
  const get=month=>series[key].find(row=>row[0]===month)?.[1]
- const previous=(Number(date.slice(0,4))-1)+date.slice(4)
- return [get(previous),get(date)]
+ return [get(yearAgo(date)),get(date)]
 }
 function comparison(key,date){
  const [prior,v]=endpoints(key,date), rate=isRate(key)
@@ -26,13 +27,21 @@ function overview(){
  const date=series.CLF16OV.at(-1)[0]
  const [prior,v]=endpoints('CLF16OV',date)
  el('period').textContent=label(date,'long')
+ const previous=yearAgo(date)
+ el('annualChange').hidden=v==null || prior==null
+ el('weights').hidden=el('annualChange').hidden || !(previous<weightUpdate && date>=weightUpdate)
  let headline='US labor force data unavailable'
  if(v!=null){
-  headline='The US labor force stood at '+fmt(v,'CLF16OV')+' people'
+  headline='The US labor force estimate stood at '+fmt(v,'CLF16OV')+' people'
   if(prior!=null){
    const change=Math.abs(v-prior)
-   const amount=change<1000?(change*1000).toLocaleString('en-US')+' people':(change/1000).toFixed(2)+' million'
-   headline='The US labor force '+(change===0?'was unchanged':(v>prior?'rose':'fell')+' by '+amount)+' over the past year'
+   const amount=change<1000?(change*1000).toLocaleString('en-US')+' people':(change/1000).toFixed(3)+' million'
+   const sign=v<prior?'−':v>prior?'+':''
+   const level=(month,value)=>label(month)+' '+fmt(value,'CLF16OV')
+   el('priorLevel').textContent=level(previous,prior)
+   el('latestLevel').textContent=level(date,v)
+   el('difference').textContent=sign+fmt(change,'CLF16OV')+' ('+comparison('CLF16OV',date)+')'
+   headline='US labor force estimate '+(change===0?'unchanged':(v>prior?'up ':'down ')+amount)+' in a year'
   }
  }
  el('lead').textContent=headline
@@ -95,7 +104,11 @@ function render(){
  el('source').href='https://fred.stlouisfed.org/series/'+id
  el('source').textContent=(id==='HOUST'?'Census / HUD':'BLS')+' via FRED ↗'
  el('seriesId').textContent=id
- rows=series[id].slice(-months)
+ // Include the starting observation for the twelve-month difference and its CSV.
+ rows=series[id].slice(months===12?-13:-months)
+ const crosses=id!=='HOUST' && rows[0][0]<weightUpdate && rows.at(-1)[0]>=weightUpdate
+ el('weightBreak').hidden=!crosses
+ el('plot').setAttribute('aria-describedby',crosses?'units weightBreak':'units')
  const gaps=rows.filter(r=>r[1]==null)
  el('gap').textContent=gaps.length?'Missing · '+gaps.map(r=>label(r[0])).join(', '):''
  cursor=rows.length-1
@@ -119,15 +132,26 @@ function chart(){
   const i=Math.round((rows.length-1)*t/ticks)
   html+='<text text-anchor="'+(t===ticks?'end':'middle')+'" x="'+x(i)+'" y="'+(h-6)+'">'+label(rows[i][0])+'</text>'
  }
+ if(!el('weightBreak').hidden){
+  const pos=x(rows.findIndex(([date])=>date===weightUpdate))
+  html+='<path id="weightLine" stroke="var(--gold)" stroke-dasharray="5 3" d="M'+pos+' 10V'+bottom+'"/>'
+ }
+ if(months===12){
+  for(const i of [0,rows.length-1]){
+   const value=rows[i][1]
+   if(value!=null) html+='<circle cx="'+x(i)+'" cy="'+y(value)+'" r="7" fill="none" stroke="var(--mint)" stroke-width="2"/>'
+  }
+ }
  plot.innerHTML='<g fill="#b3bfce" font-family="monospace" font-size="11">'+html+'</g><path fill="none" stroke="#91e1cc" stroke-width="2.5" stroke-linejoin="round" d="'+path+'"/><g id="marker"></g>'
  const inspect=i=>{
   cursor=Math.max(0,Math.min(i,rows.length-1))
   const [d,v]=rows[cursor], pos=x(cursor)
   const guide='<path d="M'+pos+' 10V'+bottom+'" stroke="#8ba2a5" stroke-dasharray="3 4"/>'
   el('marker').innerHTML=guide+(v==null?'':'<circle fill="#91e1cc" cx="'+pos+'" cy="'+y(v)+'" r="5"/>')
+  const updated=d===weightUpdate && !el('weightBreak').hidden
   el('read').textContent=label(d)+' · '+fmt(v)
   plot.setAttribute('aria-valuenow',cursor)
-  plot.setAttribute('aria-valuetext',el('read').textContent)
+  plot.setAttribute('aria-valuetext',el('read').textContent+(updated?' · New population weights':''))
  }
  plot.onpointerdown=plot.onpointermove=e=>{
   const bounds=plot.getBoundingClientRect()
