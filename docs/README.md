@@ -17,7 +17,9 @@ Open [SecondOrder.html](../SecondOrder.html) locally for the standalone version.
 | [UNRATE](https://fred.stlouisfed.org/series/UNRATE) | BLS | Percent | Percent |
 | [HOUST](https://fred.stlouisfed.org/series/HOUST) | Census Bureau and HUD | Thousands of units at an annual rate | Millions of units at an annual rate |
 
-The overview compares the latest labor force month with the same month one year earlier. Supporting rates use those dates. Each indicator card uses its own latest month and 24-month sparkline. Annual changes use percent for levels and percentage points for rates. A missing value retains its calendar month and breaks the line. The selected chart range also sets the CSV export range. Exports retain source units.
+The overview compares the latest labor force month with the same month one year earlier. Supporting rates use those dates. Each indicator card uses its own latest month and 24-month sparkline. Annual changes use percent for levels and percentage points for rates. A missing value retains its calendar month and breaks the line. The selected chart range also sets the CSV export range. Exports retain source units. The 1Y view and CSV include the same month a year ago and all 12 months since then. The longer views retain 36, 60 or 120 observations.
+
+In January 2026, BLS updated the population weights used in its household survey. [BLS Table B](https://www.bls.gov/news.release/archives/empsit_03062026.htm#:~:text=Table%20B.%20December%202025-January%202026) puts the effect on the labor force estimate at −1,417 thousand people. Earlier published levels retain the old weights. The dashboard flags this break and uses published values throughout. Differences across January 2026 include the effect of the change in measurement.
 
 ## Labor force scenario
 

@@ -24,6 +24,12 @@ small{text-transform:uppercase;letter-spacing:.05em}
 h1,.sectionTitle{font:normal clamp(29px,3vw,45px)/1.15 Georgia,serif;letter-spacing:-.02em;margin:8px 0}
 p{color:var(--muted);line-height:1.55;margin:10px 0}
 .intro p{font-size:clamp(16px,1.35vw,21px);margin:0}
+#annualChange{color:var(--mint);font-weight:600;margin-bottom:5px}
+#annualChange span{white-space:nowrap}
+#difference{display:inline-block;padding-left:.5em}
+#weights{font-size:15px;color:var(--gold);margin-bottom:4px;max-width:96ch}
+#weights a{text-decoration:underline;white-space:nowrap}
+#weightBreak{color:var(--gold)}
 .studies{display:flex;align-items:center;gap:10px;margin:16px 0}
 .studies strong{margin-right:6px}
 .studies a{display:grid;place-items:center;min-height:44px;padding:5px 16px;border:1px solid #405064;border-radius:6px;color:var(--blue);font-weight:600;text-align:center;text-wrap:balance}
@@ -107,6 +113,12 @@ footer{padding:22px 0}
  nav{font-size:clamp(12px,3.55vw,15px)}
  h1{font-size:clamp(24px,6.5vw,30px)}
  .intro p{font-size:14px}
+ #dashboard .intro p{line-height:1.4}
+ #weights{font-size:14px}
+ #annualChange{font-size:clamp(13px,4vw,14px)}
+ #difference{display:block;padding:0}
+ #dashboard .intro{margin:12px 0}
+ .studies{margin:12px 0}
  #list button{font-size:clamp(12px,3.55vw,15px);padding:7px}
  #list .meta{font-size:clamp(10px,2.9vw,12px)}
  #history,article{padding:13px}
@@ -294,6 +306,8 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
 <section class="intro">
  <small>Economic overview &nbsp; / &nbsp; <span id="period"></span></small>
  <h1 id="lead">US labor and housing</h1>
+ <p id="annualChange" hidden><span id="priorLevel"></span> → <span id="latestLevel"></span> <span id="difference"></span></p>
+ <p id="weights" hidden>New population weights in January 2026 lowered the estimate by about 1.42 million. The annual change can’t tell us how many people left the labor force. <a href="https://www.bls.gov/news.release/archives/empsit_03062026.htm#:~:text=Table%20B.%20December%202025-January%202026" target="_blank" rel="noopener">BLS Table B ↗</a></p>
  <p id="context"></p>
  <p id="loadWarning">Chart unavailable until scripts load. Open the complete dashboard in a browser with JavaScript enabled.</p>
 </section>
@@ -321,6 +335,7 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
   <div class="row chartFoot">
    <code><a id="source" target="_blank" rel="noopener"></a> / <span id="seriesId"></span></code>
    <output id="read" aria-live="off"></output>
+   <span id="weightBreak" hidden>Jan 2026 · Population weights changed</span>
    <span id="gap"></span>
   </div>
  </article>
@@ -339,7 +354,7 @@ summary{cursor:pointer;color:#9af3cd;padding:10px 0}
  <p><b id="definition"></b> <span id="note"></span></p>
  <p>These saved monthly observations are seasonally adjusted. Each indicator shows its own latest month. The overview compares the latest labor force month with the same month a year earlier.</p>
  <p>YoY means year over year. For rates, subtract last year's rate to get percentage points (pp). For counts, divide the change by last year's level to get a percentage. A missing endpoint or a zero denominator makes the comparison unavailable.</p>
- <p>M means millions. Housing starts are at an annual rate. The small charts show the last 24 months on separate scales. Gaps mark missing observations. Tap the large chart or use its arrow keys to inspect a month. CSV exports cover the selected range in thousands or percent, with missing values left blank.</p>
+ <p>M means millions. Housing starts are at an annual rate. The small charts show the last 24 months on separate scales. Gaps mark missing observations. Tap the large chart or use its arrow keys to inspect a month. The 1Y chart includes both endpoints, so it shows 13 monthly observations. CSV exports cover the selected range in thousands or percent, with missing values left blank.</p>
 </details>
 <article id="scenario" aria-labelledby="question">
 <div class="row"><small>SCENARIO / ILLUSTRATIVE INPUTS</small><button id="restore">Reset example</button></div>
@@ -561,10 +576,11 @@ const fmt=(v,key=id)=>v==null?'Missing':isRate(key)?v.toFixed(1)+'%':(v/1000).to
 const label=(d,month='short')=>new Date(d+'-01T12:00Z').toLocaleDateString('en-US',{month,year:'numeric',timeZone:'UTC'})
 
 // Match calendar months even when the series have different release dates.
+const yearAgo=date=>(Number(date.slice(0,4))-1)+date.slice(4)
+const weightUpdate='2026-01'
 function endpoints(key,date){
  const get=month=>series[key].find(row=>row[0]===month)?.[1]
- const previous=(Number(date.slice(0,4))-1)+date.slice(4)
- return [get(previous),get(date)]
+ return [get(yearAgo(date)),get(date)]
 }
 function comparison(key,date){
  const [prior,v]=endpoints(key,date), rate=isRate(key)
@@ -576,13 +592,21 @@ function overview(){
  const date=series.CLF16OV.at(-1)[0]
  const [prior,v]=endpoints('CLF16OV',date)
  el('period').textContent=label(date,'long')
+ const previous=yearAgo(date)
+ el('annualChange').hidden=v==null || prior==null
+ el('weights').hidden=el('annualChange').hidden || !(previous<weightUpdate && date>=weightUpdate)
  let headline='US labor force data unavailable'
  if(v!=null){
-  headline='The US labor force stood at '+fmt(v,'CLF16OV')+' people'
+  headline='The US labor force estimate stood at '+fmt(v,'CLF16OV')+' people'
   if(prior!=null){
    const change=Math.abs(v-prior)
-   const amount=change<1000?(change*1000).toLocaleString('en-US')+' people':(change/1000).toFixed(2)+' million'
-   headline='The US labor force '+(change===0?'was unchanged':(v>prior?'rose':'fell')+' by '+amount)+' over the past year'
+   const amount=change<1000?(change*1000).toLocaleString('en-US')+' people':(change/1000).toFixed(3)+' million'
+   const sign=v<prior?'−':v>prior?'+':''
+   const level=(month,value)=>label(month)+' '+fmt(value,'CLF16OV')
+   el('priorLevel').textContent=level(previous,prior)
+   el('latestLevel').textContent=level(date,v)
+   el('difference').textContent=sign+fmt(change,'CLF16OV')+' ('+comparison('CLF16OV',date)+')'
+   headline='US labor force estimate '+(change===0?'unchanged':(v>prior?'up ':'down ')+amount)+' in a year'
   }
  }
  el('lead').textContent=headline
@@ -645,7 +669,11 @@ function render(){
  el('source').href='https://fred.stlouisfed.org/series/'+id
  el('source').textContent=(id==='HOUST'?'Census / HUD':'BLS')+' via FRED ↗'
  el('seriesId').textContent=id
- rows=series[id].slice(-months)
+ // Include the starting observation for the twelve-month difference and its CSV.
+ rows=series[id].slice(months===12?-13:-months)
+ const crosses=id!=='HOUST' && rows[0][0]<weightUpdate && rows.at(-1)[0]>=weightUpdate
+ el('weightBreak').hidden=!crosses
+ el('plot').setAttribute('aria-describedby',crosses?'units weightBreak':'units')
  const gaps=rows.filter(r=>r[1]==null)
  el('gap').textContent=gaps.length?'Missing · '+gaps.map(r=>label(r[0])).join(', '):''
  cursor=rows.length-1
@@ -669,15 +697,26 @@ function chart(){
   const i=Math.round((rows.length-1)*t/ticks)
   html+='<text text-anchor="'+(t===ticks?'end':'middle')+'" x="'+x(i)+'" y="'+(h-6)+'">'+label(rows[i][0])+'</text>'
  }
+ if(!el('weightBreak').hidden){
+  const pos=x(rows.findIndex(([date])=>date===weightUpdate))
+  html+='<path id="weightLine" stroke="var(--gold)" stroke-dasharray="5 3" d="M'+pos+' 10V'+bottom+'"/>'
+ }
+ if(months===12){
+  for(const i of [0,rows.length-1]){
+   const value=rows[i][1]
+   if(value!=null) html+='<circle cx="'+x(i)+'" cy="'+y(value)+'" r="7" fill="none" stroke="var(--mint)" stroke-width="2"/>'
+  }
+ }
  plot.innerHTML='<g fill="#b3bfce" font-family="monospace" font-size="11">'+html+'</g><path fill="none" stroke="#91e1cc" stroke-width="2.5" stroke-linejoin="round" d="'+path+'"/><g id="marker"></g>'
  const inspect=i=>{
   cursor=Math.max(0,Math.min(i,rows.length-1))
   const [d,v]=rows[cursor], pos=x(cursor)
   const guide='<path d="M'+pos+' 10V'+bottom+'" stroke="#8ba2a5" stroke-dasharray="3 4"/>'
   el('marker').innerHTML=guide+(v==null?'':'<circle fill="#91e1cc" cx="'+pos+'" cy="'+y(v)+'" r="5"/>')
+  const updated=d===weightUpdate && !el('weightBreak').hidden
   el('read').textContent=label(d)+' · '+fmt(v)
   plot.setAttribute('aria-valuenow',cursor)
-  plot.setAttribute('aria-valuetext',el('read').textContent)
+  plot.setAttribute('aria-valuetext',el('read').textContent+(updated?' · New population weights':''))
  }
  plot.onpointerdown=plot.onpointermove=e=>{
   const bounds=plot.getBoundingClientRect()

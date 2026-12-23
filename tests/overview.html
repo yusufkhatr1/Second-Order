@@ -57,6 +57,28 @@ async function checkStudies(doc){
     check(!doc.getElementById('dashboard').hidden && win.scrollY===0,'return to overview')
   }
 }
+function checkHeadline(doc){
+  const get=id=>doc.getElementById(id)
+  const [start,a]=series.CLF16OV.at(-13), [end,b]=series.CLF16OV.at(-1)
+  check(get('ranges').children[2].getAttribute('aria-pressed')==='true','default 5Y')
+  check(get('annualChange').hidden===(a===null || b===null),'comparison availability')
+  const crosses=start<'2026-01' && end>='2026-01' && a!==null && b!==null
+  check(!get('weights').hidden===crosses,'headline weight warning')
+  const source=get('weights').querySelector('a')
+  check(source.href.startsWith('https://www.bls.gov/news.release/archives/empsit_03062026.htm') &&
+    source.textContent.includes('Table B'),'BLS source')
+  if(crosses){
+    source.focus({preventScroll:true})
+    check(doc.activeElement===source && source.getBoundingClientRect().height>0,'weight source focus')
+  }
+  if(a===null || b===null) return
+  const sign=b<a?'−':b>a?'+':''
+  const delta=sign+reading(Math.abs(b-a),false)
+  const pct=a===0?'YoY unavailable':sign+(100*Math.abs(b-a)/a).toFixed(2)+'% YoY'
+  check(get('priorLevel').textContent===monthLabel(start)+' '+reading(a,false),'headline start')
+  check(get('latestLevel').textContent===monthLabel(end)+' '+reading(b,false),'headline end')
+  check(get('difference').textContent===delta+' ('+pct+')','headline change')
+}
 function exercise(doc){
   const get=id=>doc.getElementById(id)
   const search=query=>{
@@ -86,15 +108,21 @@ function exercise(doc){
     card.click()
     check(get('source').href.endsWith('/'+id) && get('seriesId').textContent===id,'source '+id)
     for(const range of get('ranges').children){
-      const months=parseInt(range.textContent)*12
+      const span=parseInt(range.textContent)*12
+      const months=span===12?13:span
       range.focus()
       range.click()
       check(doc.activeElement===range && range.getAttribute('aria-pressed')==='true','range focus')
       check(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth,'page overflow')
       get('download').click()
-      check(filename===id+'-'+months+'m.csv' && csv.length===months+1,'CSV range')
+      check(filename===id+'-'+span+'m.csv' && csv.length===months+1,'CSV range')
       check(csv.shift()==='month,'+id+'_'+unit,'CSV units')
       const rows=series[id].slice(-months)
+      const crosses=id!=='HOUST' && rows[0][0]<'2026-01' && rows.at(-1)[0]>='2026-01'
+      check(!get('weightBreak').hidden===crosses && Boolean(get('weightLine'))===crosses &&
+        plot.getAttribute('aria-describedby').includes('weightBreak')===crosses,id+' weight break')
+      const rings=span===12?[rows[0],rows.at(-1)].filter(([,v])=>v!==null).length:0
+      check(plot.querySelectorAll('circle[fill="none"]').length===rings,id+' endpoint highlights')
       const gaps=rows.filter(([,value])=>value===null).map(([date])=>monthLabel(date))
       check(get('gap').textContent===(gaps.length?'Missing · '+gaps.join(', '):''),id+' missing months')
       check(plot.getAttribute('role')==='slider' && +plot.getAttribute('aria-valuemax')===months-1,'slider range')
@@ -102,10 +130,12 @@ function exercise(doc){
         const [date,value]=rows[index]
         const message=id+' '+months+'m '+date+' '+action
         const expectedText=monthLabel(date)+' · '+reading(value,rate)
+        const accessible=expectedText+
+          (crosses && date==='2026-01'?' · New population weights':'')
         check(plot.getAttribute('aria-valuenow')===String(index),message+' index')
         check(get('read').textContent===expectedText,message+' readout')
-        check(plot.getAttribute('aria-valuetext')===expectedText,message+' accessible value')
-        check(Boolean(plot.querySelector('circle'))===(value!==null),message+' marker')
+        check(plot.getAttribute('aria-valuetext')===accessible,message+' accessible value')
+        check(Boolean(plot.querySelector('#marker circle'))===(value!==null),message+' marker')
       }
       selection(months-1,'initial')
       plot.focus()
@@ -138,6 +168,7 @@ async function run(){
       const loaded=new Promise(resolve=>frame.onload=resolve)
       frame.src='../'+file
       await loaded
+      checkHeadline(frame.contentDocument)
       await checkStudies(frame.contentDocument)
       exercise(frame.contentDocument)
       report.textContent+='PASS\n'
