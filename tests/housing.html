@@ -33,13 +33,13 @@ async function exercise(doc){
     check(label.firstChild.checked && get('countyYear').textContent===year,'year '+year)
     check(get('countySummary').textContent.includes(['2.7','2.0','1.7','1.8','2.4'][i]+' percentage points'),'gap')
     const rows = Array.from(get('countyRows').rows).filter(r=>r.cells.length===3)
-    check(rows.length===5,'measures')
+    check(rows.length===8,'measures')
     const values = rows.map(r=>[r.cells[1].textContent,r.cells[2].textContent])
     check(values[0][0].startsWith('+') && values[2][0].startsWith('−') && values[2][1].startsWith('+'),'signs')
     check(rows[2].cells[1].querySelector('.loss') && !rows[2].cells[2].querySelector('.loss'),'bar direction')
     if(year==='2024'){
       const expected = [['+5.39','+9.30'],['−6.78','−0.45'],['−1.39','+8.85'],
-        ['33.9%± 0.5 pp','32.1%± 0.7 pp'],['9.17','18.96']]
+        ['33.9%± 0.5 pp','32.1%± 0.7 pp'],['9.17','18.96'],['2.68','11.29'],['6.50','7.67'],['70.8%','40.4%']]
       check(JSON.stringify(values)===JSON.stringify(expected),'2024 readings')
       check(get('countyMath').textContent.includes('36,380 × 1,000 ÷ 1,919,281'),'permit calculation')
     }

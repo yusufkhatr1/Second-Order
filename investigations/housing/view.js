@@ -27,7 +27,10 @@
       measures.map(([label,key]) => row(label, c => flow(c[key]))).join('') +
       group('Rent and housing permits · Calendar year '+year) +
       row('Median rent burden', c => c.burden.toFixed(1)+'%<span>± '+c.margin.toFixed(1)+' pp</span>') +
-      row('Units authorized per 1,000 homes', c => c.permitRate.toFixed(2))
+      row('Units authorized per 1,000 homes', c => c.permitRate.toFixed(2)) +
+      row('Single-family per 1,000', c => (1000*c.single/c.stock).toFixed(2)) +
+      row('Multifamily per 1,000', c => (1000*(c.units-c.single)/c.stock).toFixed(2)) +
+      row('Multifamily share of units', c => (100*(c.units-c.single)/c.units).toFixed(1)+'%')
     get('countySummary').textContent = 'In '+year+', San Diego’s median rent burden was '+
       (sd.burden-az.burden).toFixed(1)+' percentage points higher. Maricopa authorized more units per 1,000 existing homes.'
     get('countyMath').innerHTML = [sd,az].map((c,i) =>
@@ -37,6 +40,10 @@
       'Permit rate = '+count(c.units)+' × 1,000 ÷ '+count(c.stock)+' housing units = '+c.permitRate.toFixed(2)+'</p>'
     ).join('')
   }
+  const rows = Object.entries(countyPanel).sort(([a],[b]) => a.slice(-4) - b.slice(-4)).map(([key,c]) =>
+    [...key.split('-'),c.burden,c.margin,c.stock,c.units,c.single,c.two,c.small,c.large].join(','))
+  get('countyCsv').href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(
+    ['fips,year,burden_pct,burden_moe_pp,prior_july_stock,authorized_units,single,two,three_four,five_plus',...rows].join('\n')+'\n')
   get('countyYears').onchange = render
   render()
 })()
