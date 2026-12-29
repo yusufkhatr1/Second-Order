@@ -52,3 +52,14 @@ for (const invalid of ['', '.', '0', '-2', '1,2', '3x', 'NaN', '9'.repeat(310)])
   assert.throws(() => comparison(source.replace('3.692', invalid)), /Invalid observation for GASREGM 2014-06/)
 }
 console.log('Oil comparison passed for 31 months, 186 calculations, 234 omissions and invalid inputs')
+
+// Cumulative unadjusted CPI contributions from BLS Table 1.
+{
+  const page = require('node:fs').readFileSync(__dirname+'/../../index.html','utf8')
+  for (const [weight,start,end,base,last] of [[3.720,290.416,430.142,281.148,296.311],[5.480,318.334,185.142,238.343,233.707]]) {
+    const effect = weight*(end/start-1)
+    const signed = (effect>0?'+':'−') + Math.abs(effect).toFixed(2)
+    require('node:assert')(page.includes(signed+' percentage points') || page.includes(signed+' points'))
+    require('node:assert')(page.includes(Math.abs(100*(last/base-1)).toFixed(2)+'%'))
+  }
+}
