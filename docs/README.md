@@ -59,6 +59,10 @@ Check touch scrolling on a physical device and spoken values with a screen reade
 
 ## Refresh the explorer
 
-Run `ruby scripts/refresh.rb` with network access and Node.js on PATH. It requests the four FRED graph CSVs, rejects malformed or shorter histories and validates the full candidate before replacing the saved file. Calendar months must be consecutive, with explicit nulls for gaps and a numeric last observation. Values must be finite and nonnegative. Rates cannot exceed 100%.
+Run `ruby scripts/refresh.rb --dry-run` with network access and Node.js on PATH to compare all four FRED downloads with the saved snapshot without writing files. The JSON report lists the last month in each version, all gaps in the download and each changed month with its old and new values.
+
+Only changes between two numbers count as revisions. The report lists new months (`added`), lost observations (`missing`) and restored observations (`filled`) separately from revisions. Each delta is the downloaded value minus the saved value. Rate differences use percentage points. The largest revision retains its sign and uses the earliest month in an absolute tie.
+
+Run `ruby scripts/refresh.rb` to download again and replace the snapshot. FRED can change between requests. Both commands reject malformed or shorter histories and validate the full candidate. Calendar months must be consecutive, with explicit nulls for gaps and a numeric last observation. Values must be finite and nonnegative. Rates cannot exceed 100%.
 
 Review the changes in `data/data.js` for revisions and freshness. Run `node scripts/build.js` and then `node scripts/check.js --require-ruby`. The refresh leaves the historical investigation extracts unchanged.
